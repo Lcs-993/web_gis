@@ -13,6 +13,7 @@ import { buildTheme, isThemeable, themeKind } from "../js/data/theme.js";
 import { labelAnchor } from "../js/map/label-anchor.js";
 import { camadasDoCampo, servidorCampo } from "../js/data/campo-api.js";
 import { especificacaoIcone } from "../js/map/marker-icons.js";
+import { ADAPTADORES, requisitarCamada } from "../js/data/supabase.js";
 import * as geo from "./geo.js";
 import { loadFieldData, newId, saveFieldData } from "./field-store.js";
 import { renderStyleControls } from "./symbology.js";
@@ -77,7 +78,7 @@ const LOCAL_LAYERS = [
     {
         id: "usina",
         name: "Unidade Industrial",
-        url: "../geojson/usina.geojson",
+        supabase: "usina",
         visible: true,
         icon: markerIcon("usina", 56),
         style: pointStyle({ color: "#3cb44b" })
@@ -85,7 +86,7 @@ const LOCAL_LAYERS = [
     {
         id: "pol_fazendas",
         name: "Fazendas",
-        url: "../geojson/pol_fazendas.geojson",
+        supabase: "fazenda",
         visible: true,
         interactive: false,
         outline: true,
@@ -102,7 +103,7 @@ const LOCAL_LAYERS = [
     {
         id: "pol_talhoes",
         name: "Talhões",
-        url: "../geojson/pol_talhoes.geojson",
+        supabase: "talhao",
         visible: true,
         style: baseStyle({ color: "#d9b56b" })
     }
@@ -762,15 +763,76 @@ function applyKindDefaults(layer) {
     layer.defaultStyle = { ...layer.style };
 }
 
+/* ---------- camadas do Supabase (publicadas pelo geodb), com cópia no aparelho para usar sem sinal ---------- */
+const SUPABASE_CACHE = "webgis-mobile-supabase";
+const SUPABASE_ESPERA_MS = 10000;
+
+/* Baixa a camada; guarda a última resposta boa no aparelho e a usa quando não há sinal. */
+async function baixarCamadaSupabase(camada) {
+    const chave = new URL(`../supabase-cache/${camada}.json`, window.location.href).href;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), SUPABASE_ESPERA_MS);
+    try {
+        const response = await requisitarCamada(camada, { signal: controller.signal });
+        clearTimeout(timer);
+        if (!response.ok) throw new Error(`Supabase respondeu HTTP ${response.status}`);
+        const texto = await response.text();
+        try {
+            const cache = await caches.open(SUPABASE_CACHE);
+            await cache.put(chave, new Response(texto, { headers: { "Content-Type": "application/json" } }));
+        } catch (error) {
+            console.warn("Não foi possível guardar a camada para uso sem sinal:", error);
+        }
+        return JSON.parse(texto);
+    } catch (error) {
+        clearTimeout(timer);
+        const cache = await caches.open(SUPABASE_CACHE).catch(() => null);
+        const salvo = cache ? await cache.match(chave) : null;
+        if (salvo) return salvo.json();
+        throw new Error("Sem conexão e sem cópia guardada. Abra o app conectado antes de usá-lo sem sinal.");
+    }
+}
+
+/* Fazendas uma vez só: camada de fazendas e ligação talhão -> fazenda (nome, proprietário, origem). */
+let fazendasSupabase = null;
+const fazendasAdaptadas = () => {
+    if (!fazendasSupabase) {
+        fazendasSupabase = baixarCamadaSupabase("fazenda")
+            .then((data) => ADAPTADORES.fazenda(data))
+            .catch((error) => {
+                fazendasSupabase = null;
+                throw error;
+            });
+    }
+    return fazendasSupabase;
+};
+
+async function colecaoSupabase(camada) {
+    if (camada === "fazenda") return fazendasAdaptadas();
+    const bruto = await baixarCamadaSupabase(camada);
+    if (camada !== "talhao") return ADAPTADORES[camada](bruto);
+    let fazendas = null;
+    try {
+        fazendas = await fazendasAdaptadas();
+    } catch (error) {
+        console.warn("Fazendas indisponíveis para a ligação dos talhões:", error);
+    }
+    return ADAPTADORES.talhao(bruto, fazendas);
+}
+
+async function colecaoDaUrl(url) {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.json();
+}
+
 async function loadLayer(layer) {
     if (layer.status === "loading" || layer.status === "ready") return;
     layer.status = "loading";
     layer.error = null;
     renderLayerList();
     try {
-        const response = await fetch(layer.url);
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const collection = await response.json();
+        const collection = layer.supabase ? await colecaoSupabase(layer.supabase) : await colecaoDaUrl(layer.url);
         if (collection.type !== "FeatureCollection" || !Array.isArray(collection.features)) {
             throw new Error("O arquivo não contém um FeatureCollection GeoJSON válido.");
         }

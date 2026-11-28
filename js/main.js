@@ -8,7 +8,7 @@
 
 import { BASEMAPS, LAYERS, LAYER_PALETTE, MAP_OPTIONS, MODULE_MENUS, THEME_BASEMAPS } from "./config.js";
 import { createStore } from "./core/store.js";
-import { loadFromFile, loadFromUrl } from "./data/geojson-provider.js";
+import { loadFromFile, loadFromSupabase, loadFromUrl } from "./data/geojson-provider.js";
 import { createMapView } from "./map/leaflet-view.js";
 import { createPanels } from "./ui/panels.js";
 import { createLayerPanel } from "./ui/layer-panel.js";
@@ -34,6 +34,11 @@ import { createContextMenu } from "./ui/context-menu.js";
 import { formatCount, formatValue } from "./ui/format.js";
 import { getAttribute, isEmpty, normalizeText } from "./data/values.js";
 import { camadasDoCampo, servidorCampo } from "./data/campo-api.js";
+import { capturarRetornoDoLogin } from "./data/supabase.js";
+import { createAccount } from "./ui/account.js";
+
+/* Volta do login com Google: guarda a sessão (ou o erro) antes de carregar as camadas. */
+const ERRO_LOGIN = capturarRetornoDoLogin();
 
 const store = createStore();
 const status = createStatusBar(store);
@@ -42,6 +47,7 @@ const notifications = createNotifications();
 
 createSettingsPanel();
 createCampoSettings();
+createAccount({ erroLogin: ERRO_LOGIN, notify: notifications.notify });
 
 
 /* ---------------- mapa (ou stub, sem Leaflet) ---------------- */
@@ -885,13 +891,33 @@ renderCredits();
 status.setStatus("Carregando camadas…");
 
 /*
+   Carregador de uma camada do catálogo: do Supabase (definition.supabase,
+   publicada pelo geodb) ou de uma URL de GeoJSON. Do Supabase, a data da
+   publicação vira o "Dados atualizados em" do cartão.
+*/
+const loaderFor = (definition) => (onProgress) => {
+    if (!definition.supabase) {
+        return loadFromUrl(definition.url, { onProgress });
+    }
+
+    return loadFromSupabase(definition.supabase, { onProgress }).then((data) => {
+        if (definition.popup && data.metadata.publishedAt) {
+            definition.popup.updated = data.metadata.publishedAt;
+        }
+        return data;
+    });
+};
+
+const withSource = (definition) => (definition.supabase ? { ...definition, source: "supabase" } : definition);
+
+/*
    Ponto de extensão para scripts externos e depuração.
    Somente leitura do estado; mudanças passam pelas ações do store.
 */
 window.WebGIS = Object.freeze({
     store,
     map: mapView.map,
-    addLayer: (definition) => loadLayer(definition, (onProgress) => loadFromUrl(definition.url, { onProgress }))
+    addLayer: (definition) => loadLayer(withSource(definition), loaderFor(definition))
 });
 
 /*
@@ -905,8 +931,8 @@ const CAMADAS_INICIAIS = SERVIDOR_CAMPO
 
 Promise.all(CAMADAS_INICIAIS.map((definition, index) =>
     loadLayer(
-        { ...definition, color: definition.color || LAYER_PALETTE[index % LAYER_PALETTE.length] },
-        (onProgress) => loadFromUrl(definition.url, { onProgress })
+        withSource({ ...definition, color: definition.color || LAYER_PALETTE[index % LAYER_PALETTE.length] }),
+        loaderFor(definition)
     )
 )).then((loaded) => {
     const ready = loaded.filter(Boolean);

@@ -117,12 +117,24 @@ export const THEME_BASEMAPS = {
    O usuário também pode abrir arquivos locais pelo painel
    Camadas, sem alterar esta lista.
 */
+/*
+   Supabase (projeto web_portal_database): camadas publicadas pelo
+   geodb (rotina publicar_webgis) e login com Google. A chave
+   publicável é pública por natureza; o que cada um vê é decidido
+   no banco (sem login, o proprietário da fazenda vem vazio).
+   Ver js/data/supabase.js.
+*/
+export const SUPABASE = {
+    url: "https://eizbyimaxgzazbfkaonj.supabase.co",
+    publishableKey: "sb_publishable_bodxmc8-TFfS4xq-lScb1g_vCVb_OZe"
+};
+
 export const LAYERS = [
     {
         id: "usina",
         name: "Unidade Industrial",
-        /* Ponto único: lat -20,0868, lon -46,0424. */
-        url: "geojson/usina.geojson",
+        /* Publicada pelo geodb no Supabase (webgis_camada "usina"). */
+        supabase: "usina",
         color: "#3cb44b",
         visible: true,
         /* Marcador ilustrado (js/map/marker-icons.js) com 56 px de altura; a ponta do alfinete fica sobre o ponto. */
@@ -134,11 +146,12 @@ export const LAYERS = [
         /*
            Só referência visual dos limites das fazendas: contorno branco
            sobre halo escuro, sem preenchimento, sem clique e sempre por
-           cima dos talhões. Versão simplificada (tolerância
-           de 1 m, 6 casas decimais) do arquivo de origem em
-           dados_origem/: 88,8 MB → 1,0 MB (0,27 MB comprimidos).
+           cima dos talhões. Publicada pelo geodb no Supabase (webgis_camada
+           "fazenda"): uma feição por fazenda, contorno simplificado no geodb
+           (2 m) sem frestas entre vizinhas. Os dados da fazenda (nome,
+           proprietário, origem da cana) também vão para o cartão do talhão.
         */
-        url: "geojson/pol_fazendas.geojson",
+        supabase: "fazenda",
         color: "#ffffff",
         visible: true,
         style: "outline",
@@ -188,13 +201,15 @@ export const LAYERS = [
         id: "pol_talhoes",
         name: "Talhões",
         /*
-           Exportação do QGIS (geodatabase local, fora do Git) em
-           07/11/2026: 3.388 talhões, coordenadas com 6 casas decimais
-           (~10 cm), JSON compacto. 9,5 MB (2,1 MB comprimidos na rede).
+           Publicada pelo geodb no Supabase (webgis_camada "talhao"): só os
+           dados do talhão (variedade, área líquida, estágio de corte do ERP);
+           fazenda, proprietário e origem da cana vêm da camada de fazendas
+           pelo código da fazenda (js/data/supabase.js). Geometria
+           simplificada no geodb (1 m). ~6 MB (1,4 MB comprimidos na rede).
+           O proprietário só aparece com login (conta @bambuibioenergia.com).
         */
-        url: "geojson/pol_talhoes.geojson",
-        attribution:
-            'Dados: <a href="https://github.com/Lcs-993/meus_layers">meus_layers</a>',
+        supabase: "talhao",
+        attribution: "Dados: geodb (Bambuí Bioenergia)",
         /* Palha de cana: tom terroso que se destaca do verde das lavouras no satélite. */
         color: "#d9b56b",
         visible: true,
@@ -212,7 +227,8 @@ export const LAYERS = [
             kicker: false,
             subtitle: "Talhão",
             badge: "Estágio de corte",
-            updated: "2026-11-07",
+            /* "Dados atualizados em": preenchido com a data da publicação no Supabase (js/main.js). */
+            updated: null,
             areaField: "Área (ha.)",
             /* PROVISÓRIO: produção e operações da safra fictícias (js/data/season-mock.js), enquanto os atributos estão vazios. */
             production: "simulado",

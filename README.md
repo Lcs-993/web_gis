@@ -318,14 +318,31 @@ Requisitos do arquivo: `FeatureCollection` em WGS84 (CRS84 / EPSG:4326). Um
 polígonos e suas variantes multi; feições sem geometria entram na tabela, mas
 não no mapa.
 
-A camada padrão é servida pelo próprio site, a partir de
-`geojson/pol_talhoes.geojson`: uma versão otimizada (coordenadas com 6 casas
-decimais, JSON compacto) do commit `225cf99` de `Lcs-993/meus_layers`. Isso
-reduziu o download de 5,5 MB para 2,3 MB e evita o `raw.githubusercontent.com`,
-que é lento e só guarda cache por 5 minutos. Para atualizar o dado, use
-`tools/otimizar_geojson.py` (detalhes em `geojson/README.md`). URLs remotas
-continuam aceitas; prefira fixá-las em um commit ou tag, porque branches como
-`main` mudam sem aviso.
+**Usina, fazendas e talhões vêm do Supabase** (desde 28/11/2026). No catálogo,
+essas camadas usam `supabase: "usina" | "fazenda" | "talhao"` em vez de `url`.
+Elas são preparadas e publicadas pelo banco geoespacial **geodb**, com a
+geometria já simplificada e sem frestas entre vizinhos (rotina `publicar_webgis`,
+no repositório `geodb`), e lidas pela função `webgis_camada` do projeto
+Supabase `web_portal_database` (`js/data/supabase.js`, endereço e chave
+publicável em `SUPABASE`, em `js/config.js`). Para atualizar os dados no mapa,
+basta publicar de novo no geodb; o site não muda.
+
+- O talhão traz só os dados dele (variedade, área, estágio de corte do ERP).
+  Fazenda, proprietário e origem da cana vêm da camada de fazendas pelo código
+  da fazenda e são juntados no navegador, com os mesmos nomes de atributo de
+  antes ("Fazenda", "Talhão", "Variedade", "Área (ha.)"...).
+- **Login com Google** (cartão Conta, no pé da barra esquerda): só contas
+  `@bambuibioenergia.com`. Sem login, aparece tudo, menos o **proprietário**;
+  com login, o proprietário também. Quem decide é o banco, não o site
+  (configuração no repositório `geodb`, `docs/webgis_login_google.md`).
+- O cartão do talhão mostra "Dados atualizados em" com a data da publicação.
+- No app de campo (`mobile/`), a última cópia de cada camada fica guardada no
+  aparelho e é usada quando não há sinal.
+
+Os arquivos `geojson/pol_talhoes.geojson`, `pol_fazendas.geojson` e
+`usina.geojson` saíram do repositório (traziam o nome dos proprietários, e o
+repositório é público). URLs de GeoJSON continuam aceitas no catálogo (`url`);
+prefira fixá-las em um commit ou tag, porque branches como `main` mudam sem aviso.
 
 ### Propriedades da camada
 

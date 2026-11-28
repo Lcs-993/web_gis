@@ -27,6 +27,10 @@ const sourceText = (layer) => {
         return "Arquivo local";
     }
 
+    if (layer.source === "supabase") {
+        return "Supabase (publicado pelo geodb)";
+    }
+
     try {
         return new URL(layer.url, window.location.href).host || layer.url;
     } catch (error) {
