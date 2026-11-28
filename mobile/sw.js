@@ -6,13 +6,16 @@
      versão nova chega na abertura seguinte. A revalidação usa a
      cache HTTP do navegador (ETag), então um GeoJSON sem mudança
      não é baixado de novo.
+   - Usina, fazendas e talhões: vêm do Supabase (POST, fora deste
+     service worker); mobile.js guarda a última cópia no cache
+     "webgis-mobile-supabase" e a usa quando não há sinal.
    - Camadas do servidor do app de campo (/api/v1/camadas/):
      rede primeiro, com limite de espera; sem resposta, usa a
      última cópia guardada.
    - Mapa-base (Esri) não é guardado.
    ============================================================ */
 
-const VERSION = "v4";
+const VERSION = "v5";
 const CACHE = `webgis-mobile-${VERSION}`;
 const REMOTE_CACHE = `webgis-mobile-campo-${VERSION}`;
 const REMOTE_TIMEOUT_MS = 8000;
@@ -33,6 +36,7 @@ const SHELL = [
     "./vendor/images/marker-shadow.png",
     "../js/config.js",
     "../js/data/campo-api.js",
+    "../js/data/supabase.js",
     "../js/data/schema.js",
     "../js/data/theme.js",
     "../js/data/values.js",
@@ -47,11 +51,9 @@ const SHELL = [
     "../assets/icons/icon-maskable-192.png",
     "../assets/icons/icon-maskable-512.png"
 ];
+/* Usina, fazendas e talhões vêm do Supabase (mobile.js guarda a última cópia em "webgis-mobile-supabase"). */
 const DATA = [
-    "../geojson/usina.geojson",
-    "../geojson/pol_fazendas.geojson",
-    "../geojson/coletas_demo.geojson",
-    "../geojson/pol_talhoes.geojson"
+    "../geojson/coletas_demo.geojson"
 ];
 
 const scopeUrl = (path) => new URL(path, self.registration.scope).href;
@@ -68,7 +70,7 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
     event.waitUntil((async () => {
-        const keep = new Set([CACHE, REMOTE_CACHE]);
+        const keep = new Set([CACHE, REMOTE_CACHE, "webgis-mobile-supabase"]);
         const keys = await caches.keys();
         await Promise.all(keys
             .filter((key) => key.startsWith("webgis-mobile-") && !keep.has(key))

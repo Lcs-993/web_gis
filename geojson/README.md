@@ -27,14 +27,15 @@ Cada arquivo deve:
 
 ## Estado atual
 
-| Arquivo | Origem | Feições | Tamanho |
-| --- | --- | --- | --- |
-| `pol_talhoes.geojson` | exportação do QGIS em 07/11/2026 (geodatabase em `Geodatabase/`, fora do Git) | 3.388 | 9,5 MB (2,1 MB comprimido) |
-| `usina.geojson` | coordenada informada (lat −20,0868, lon −46,0424) | 1 | < 1 KB |
-| `pol_fazendas.geojson` | exportação do QGIS (origem em `dados_origem/`, fora do Git) | 175 | 1,0 MB (0,27 MB comprimido) |
+| Arquivo | Origem | Feições |
+| --- | --- | --- |
+| `coletas_demo.geojson` | coletas fictícias para avaliar o pop-up de coleta | 20 |
 
-As camadas do catálogo (`js/config.js`, `LAYERS`) carregam esses arquivos,
-servidos pelo próprio site. O workflow de publicação já inclui esta pasta.
+**Usina, fazendas e talhões não ficam mais aqui** (28/11/2026): vêm do Supabase,
+publicados pelo geodb (ver o README principal, seção Camadas). Os arquivos
+`pol_talhoes.geojson`, `pol_fazendas.geojson` e `usina.geojson` foram retirados
+porque traziam o nome dos proprietários e o repositório é público. Eles ainda
+existem no histórico do Git.
 
 ## Otimização
 

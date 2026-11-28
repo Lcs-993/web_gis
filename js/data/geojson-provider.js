@@ -11,6 +11,7 @@
 
 import { decodeXml, kmlToGeoJSON } from "./kml.js";
 import { kmzToKml } from "./kmz.js";
+import { ADAPTADORES, registrarConfirmacao, requisitarCamada } from "./supabase.js";
 
 const ACCEPTED_CRS = [
     "urn:ogc:def:crs:ogc:1.3:crs84",
@@ -213,6 +214,88 @@ export async function loadFromUrl(url, { signal, onProgress = () => {} } = {}) {
     }
 
     return validate(await parseJson(text, onProgress));
+}
+
+
+/* ---------------- camadas do Supabase (js/data/supabase.js) ---------------- */
+
+async function baixarDoSupabase(camada, { signal, onProgress = () => {} } = {}) {
+    let response;
+
+    onProgress({ phase: "downloading", loaded: 0, total: null });
+
+    try {
+        response = await requisitarCamada(camada, { signal });
+    } catch (error) {
+        if (error.name === "AbortError") {
+            throw error;
+        }
+        throw new DataError("Falha de rede ao baixar a camada do Supabase.");
+    }
+
+    if (!response.ok) {
+        throw new DataError(`Supabase respondeu HTTP ${response.status}.`);
+    }
+
+    let text;
+
+    try {
+        text = await readBody(response, onProgress);
+    } catch (error) {
+        throw new DataError("A conexão caiu durante o download da camada.");
+    }
+
+    const data = await parseJson(text, onProgress);
+    registrarConfirmacao(data && data.logado);
+    return data;
+}
+
+/*
+   Fazendas baixadas uma vez só: servem à camada de fazendas e à
+   ligação talhão -> fazenda (nome, proprietário, origem da cana).
+*/
+let fazendasPendentes = null;
+
+const fazendasAdaptadas = (opcoes) => {
+    if (!fazendasPendentes) {
+        fazendasPendentes = baixarDoSupabase("fazenda", opcoes)
+            .then((data) => ADAPTADORES.fazenda(data))
+            .catch((error) => {
+                fazendasPendentes = null;
+                throw error;
+            });
+    }
+    return fazendasPendentes;
+};
+
+/*
+   Camada publicada pelo geodb no Supabase ("usina", "fazenda" ou
+   "talhao"), já com os nomes de atributo do WebGIS. Além da saída de
+   loadFromUrl, metadata.publishedAt traz a data da publicação.
+*/
+export async function loadFromSupabase(camada, { signal, onProgress = () => {} } = {}) {
+    let data;
+
+    if (camada === "fazenda") {
+        data = await fazendasAdaptadas({ signal, onProgress });
+    } else if (camada === "talhao") {
+        const bruto = await baixarDoSupabase("talhao", { signal, onProgress });
+        let fazendas = null;
+        try {
+            fazendas = await fazendasAdaptadas({ signal });
+        } catch (error) {
+            /* Sem as fazendas, o talhão aparece só com o código da fazenda. */
+            console.warn("[webgis] fazendas indisponíveis para a ligação dos talhões", error);
+        }
+        data = ADAPTADORES.talhao(bruto, fazendas);
+    } else {
+        data = ADAPTADORES[camada](await baixarDoSupabase(camada, { signal, onProgress }));
+    }
+
+    const result = validate(data);
+    result.metadata.publishedAt = data.publicado_em || null;
+    result.metadata.loggedIn = Boolean(data.logado);
+    return result;
 }
 
 

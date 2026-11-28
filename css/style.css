@@ -7647,3 +7647,19 @@ th[aria-sort="descending"] .table-sort::after {
     grid-template-columns: 1fr;
     gap: 4px;
 }
+
+/* Login com Google no cartão Conta (js/ui/account.js). */
+.account-login .coming-soon-text {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.account-login .account-action {
+    flex: none;
+    white-space: nowrap;
+}
+
+.account-login.is-error .coming-soon-description {
+    color: var(--danger-text);
+}
