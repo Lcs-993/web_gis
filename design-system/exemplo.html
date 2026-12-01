@@ -1,0 +1,1851 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Design system Bambuí Geo</title>
+<meta name="theme-color" id="meta-theme-color" content="#1c1c1e">
+<script>(function(){var t="dark";try{if(localStorage.getItem("app-theme")==="light"){t="light";}}catch(e){}document.documentElement.setAttribute("data-theme",t);})();</script>
+<style>
+/* ============================================================
+   BAMBUÍ GEO — TOKENS DE DESIGN
+   Extraídos do WebGIS (css/style.css, seção 0) para servir de
+   base às outras aplicações. Copie este arquivo como está e
+   carregue-o ANTES de components.css e do CSS da aplicação.
+
+   Tema escuro é o padrão (:root). O claro vem em
+   [data-theme="light"] no <html>. Ver README.md › Tema.
+
+   Material: vidro fosco (superfícies translúcidas com desfoque).
+   Para trocar o acento de uma aplicação, mude só as quatro
+   variáveis --accent, --accent-soft, --accent-text e
+   --accent-contrast, nos dois temas.
+   ============================================================ */
+
+/* ---------- Tema escuro (padrão) ---------- */
+
+:root {
+    color-scheme: dark;
+
+    /* Tipografia: fonte do sistema (San Francisco / Segoe UI). */
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --fs-2xs: 10px;   /* atribuição, selos mínimos */
+    --fs-xs: 11px;    /* rótulos em versalete, kicker, badge */
+    --fs-sm: 12px;    /* botões, tabelas, legenda, dica */
+    --fs-md: 13px;    /* corpo dos painéis, menus, campos */
+    --fs-lg: 15px;    /* título de painel, itens da barra */
+    --fs-xl: 17px;    /* título de janela central */
+    --fs-brand: 21px; /* nome da marca na barra */
+    --fw-regular: 400;
+    --fw-medium: 500;
+    --fw-semibold: 600;
+    --fw-bold: 700;
+    --fw-heavy: 800;
+    --tracking-tight: -0.2px; /* títulos */
+    --tracking-label: 0.04em; /* rótulos em maiúsculas */
+
+    /* Espaçamento (múltiplos de 2/4 px, como no WebGIS). */
+    --space-1: 2px;
+    --space-2: 4px;
+    --space-3: 6px;
+    --space-4: 8px;
+    --space-5: 10px;
+    --space-6: 12px;
+    --space-7: 14px;
+    --space-8: 16px;
+    --space-10: 20px;
+    --space-12: 24px;
+
+    /* Superfícies de vidro */
+    --glass-bg: rgba(30, 30, 33, 0.66);          /* painéis sobre o mapa/conteúdo */
+    --glass-bg-strong: rgba(255, 255, 255, 0.07); /* cartão dentro de painel */
+    --glass-bg-solid: rgba(36, 36, 40, 0.92);    /* menus, pop-ups, diálogos, barras */
+    --glass-bg-fallback: rgba(30, 30, 33, 0.94); /* sem backdrop-filter */
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --glass-blur: blur(22px) saturate(160%);
+
+    /* Fundo da aplicação e superfícies sólidas */
+    --color-bg: #1c1c1e;
+    --color-surface-solid: rgba(48, 48, 50, 0.86); /* botões, campos */
+    --color-surface-opaque: #2c2c2e;
+    --color-canvas: #232326; /* área de conteúdo principal (mapa, área de trabalho) */
+
+    /* Texto */
+    --text: #f5f5f7;
+    --text-muted: #a8a8ae;
+    --text-subtle: #8e8e93;
+    --text-label: #d1d1d6;
+    --text-disabled: #6c6c72;
+    --text-field-label: #9acd83; /* nome de campo em fichas/pop-ups */
+    --text-action: #64b0ff;      /* links e ações em texto */
+
+    /* Marca Bambuí (fixas nos dois temas) */
+    --logo-green: #5bb54f;
+    --logo-red: #e8333c;
+    --brand-green: #5cb83f;
+
+    /* Acento: verde Bambuí, texto escuro por cima (~8:1). */
+    --accent: #5cb83f;
+    --accent-contrast: #0f1f0a;
+    --accent-soft: rgba(92, 184, 63, 0.20);
+    --accent-text: #7fd063;
+
+    /* Estados semânticos */
+    --success: var(--brand-green);
+    --danger: #e53935;
+    --danger-contrast: #1f0000;
+    --danger-text: #ff6f6b;
+    --warning: #f5a524;
+    --info: #4ea8ff;
+
+    /* Linhas e preenchimentos de interação */
+    --border-hairline: var(--glass-border);
+    --border-bar: var(--glass-border);
+    --hover-bg: rgba(255, 255, 255, 0.06);
+    --active-bg: rgba(255, 255, 255, 0.10);
+    --fill-segment: rgba(118, 118, 128, 0.24);
+    --fill-segment-hover: rgba(118, 118, 128, 0.34);
+    --segment-selected: #636366;
+    --scrim: rgba(0, 0, 0, 0.38);
+
+    /* Raios */
+    --radius-xs: 5px;  /* linha de menu */
+    --radius-sm: 8px;  /* botões, campos, menus */
+    --radius-md: 14px; /* cartões, popovers */
+    --radius-lg: 20px; /* painéis/janelas */
+    --radius-pill: 999px;
+
+    /* Sombras (elevação) */
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.30);
+    --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25);
+    --shadow-dialog: 0 30px 80px rgba(0, 0, 0, 0.45), 0 8px 24px rgba(0, 0, 0, 0.2);
+    --shadow-segment: 0 3px 8px rgba(0, 0, 0, 0.24), 0 3px 1px rgba(0, 0, 0, 0.08);
+
+    /* Ícones bicolores do sprite */
+    --icon-fill: color-mix(in srgb, currentColor 18%, transparent);
+    --icon-bg: #232326;
+
+    /* Movimento */
+    --ease: cubic-bezier(0.25, 0.8, 0.25, 1);
+    --ease-pop: cubic-bezier(0.2, 0.9, 0.3, 1.15);
+    --dur-fast: 150ms;
+    --dur: 250ms;
+
+    /* Estrutura */
+    --topbar-h: 48px;
+    --toolbar-w: 48px;
+    --toolbar-w-expanded: 240px;
+    --sidebar-w: 320px;
+    --footer-h: 26px;
+    --gutter: 16px;
+
+    /* Gráficos: paleta categórica terrosa, segura para daltonismo. */
+    --chart-single: #cc6a44;
+    --chart-1: #cc6a44;
+    --chart-2: #d9ae4b;
+    --chart-3: #6c9d76;
+    --chart-4: #5a8ab6;
+    --chart-5: #bd86a5;
+    --chart-muted: #6b665f;
+    --chart-on: #000000;
+    --chart-on-muted: #ffffff;
+}
+
+/* ---------- Tema claro ("papel": creme quente, sem clarão) ---------- */
+
+[data-theme="light"] {
+    color-scheme: light;
+
+    --glass-bg: rgba(247, 244, 238, 0.84);
+    --glass-bg-strong: rgba(255, 253, 249, 0.55);
+    --glass-bg-solid: rgba(245, 242, 236, 0.95);
+    --glass-bg-fallback: rgba(243, 240, 234, 0.96);
+    --glass-border: rgba(255, 252, 245, 0.45);
+
+    --color-bg: #e9e5de;
+    --color-surface-solid: rgba(251, 249, 245, 0.86);
+    --color-surface-opaque: #f1ede6;
+    --color-canvas: #d6d3c8;
+
+    --text: #2a2622;
+    --text-muted: #5d574f;
+    --text-subtle: #655f56;
+    --text-label: #3d3832;
+    --text-disabled: #a8a196;
+    --text-field-label: var(--accent-text);
+    --text-action: #1d5f99;
+
+    /* Verde escurecido: texto branco por cima (5,2:1). */
+    --brand-green: var(--accent);
+    --accent: #3b7a2c;
+    --accent-contrast: #ffffff;
+    --accent-soft: rgba(59, 122, 44, 0.13);
+    --accent-text: #356a26;
+
+    --danger-text: #b3261e;
+
+    /* No claro, o filete branco some contra o vidro: usa-se cinza quente. */
+    --border-hairline: rgba(60, 45, 30, 0.10);
+    --border-bar: rgba(60, 45, 30, 0.12);
+    --hover-bg: rgba(60, 45, 30, 0.05);
+    --active-bg: rgba(60, 45, 30, 0.08);
+    --fill-segment: rgba(120, 108, 92, 0.14);
+    --fill-segment-hover: rgba(120, 108, 92, 0.22);
+    --segment-selected: #fbf9f5;
+
+    --shadow-sm: 0 2px 8px rgba(60, 45, 30, 0.09);
+    --shadow-lg: 0 18px 48px rgba(60, 45, 30, 0.14), 0 2px 8px rgba(60, 45, 30, 0.07);
+    --shadow-segment: 0 3px 8px rgba(60, 45, 30, 0.12), 0 3px 1px rgba(60, 45, 30, 0.04);
+
+    --icon-bg: #efebe4;
+
+    --chart-single: #c0603c;
+    --chart-1: #c0603c;
+    --chart-2: #ecc25a;
+    --chart-3: #5e8f68;
+    --chart-4: #4a7aa6;
+    --chart-5: #b67f9e;
+    --chart-muted: #a8a29a;
+    --chart-on: #000000;
+    --chart-on-muted: #000000;
+}
+
+/* ---------- Sem desfoque (navegador sem suporte ou .sem-blur) ---------- */
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :root,
+    :root[data-theme="light"] {
+        --glass-blur: none;
+        --glass-bg: var(--glass-bg-fallback);
+    }
+}
+
+:root.sem-blur,
+:root.sem-blur[data-theme="light"] {
+    --glass-blur: none;
+    --glass-bg: var(--glass-bg-fallback);
+}
+
+/* ============================================================
+   BAMBUÍ GEO — COMPONENTES BASE
+   Versão portátil dos componentes do WebGIS (css/style.css).
+   Depende de tokens.css. Só usa variáveis: nenhuma cor fixa,
+   exceto o botão branco do interruptor (igual ao iOS).
+
+   Índice
+   1. Reset e base
+   2. Ícones
+   3. Barra superior (topbar) e marca
+   4. Barra de ferramentas lateral (toolbar)
+   5. Painel de vidro (side-panel) e janela central
+   6. Botões
+   7. Campos de formulário
+   8. Abas, controle segmentado e interruptor
+   9. Badge, pílula "Em breve", kbd
+   10. Cartão e linha de configuração
+   11. Menu suspenso / contexto
+   12. Tooltip
+   13. Esqueleto (carregamento) e estado vazio/erro
+   14. Movimento reduzido
+   ============================================================ */
+
+
+/* ---------- 1. Reset e base ---------- */
+
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+}
+
+body {
+    font-family: var(--font-sans);
+    font-size: var(--fs-md);
+    background: var(--color-bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: default;
+}
+
+a {
+    color: inherit;
+}
+
+ul,
+ol {
+    list-style: none;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* Superfície de vidro reutilizável. */
+.glass {
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    box-shadow: var(--shadow-lg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+}
+
+
+/* ---------- 2. Ícones ----------
+   Sprite SVG inline: <svg class="icon"><use href="#ic-camadas"/></svg>.
+   Traço em currentColor; preenchimentos usam --icon-fill/--icon-bg. */
+
+.icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    display: block;
+}
+
+
+/* ---------- 3. Barra superior e marca ---------- */
+
+.topbar {
+    position: relative;
+    height: var(--topbar-h);
+    min-height: var(--topbar-h);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+    padding: 0 var(--space-5) 0 var(--space-3);
+    background: var(--glass-bg-solid);
+    border-bottom: 0.5px solid var(--border-bar);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    z-index: 100;
+}
+
+.topbar-start {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+}
+
+.topbar-actions {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+}
+
+.brand-logo {
+    width: 26px;
+    height: 26px;
+    margin: 0 var(--space-2) 0 var(--space-1);
+    display: block;
+    object-fit: contain;
+}
+
+/* "Web" no verde da logo, sufixo no vermelho, peso 800. */
+.brand-name {
+    color: var(--logo-green);
+    font-size: var(--fs-brand);
+    font-weight: var(--fw-heavy);
+    letter-spacing: -0.4px;
+    line-height: 1;
+}
+
+.brand-accent {
+    color: var(--logo-red);
+}
+
+.brand-suffix {
+    margin-left: var(--space-2);
+    padding-left: var(--space-6);
+    border-left: 1px solid var(--border-hairline);
+    color: var(--text-muted);
+    font-size: var(--fs-lg);
+    font-weight: var(--fw-medium);
+}
+
+/* Menus em texto no centro da barra (como a navigation bar do iOS). */
+.nav-menu-trigger {
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0 var(--space-5);
+    border-radius: var(--radius-sm);
+    color: var(--text-label);
+    font-size: 14px;
+    font-weight: var(--fw-medium);
+    letter-spacing: -0.24px;
+    white-space: nowrap;
+    transition: background-color var(--dur) ease, color var(--dur) ease;
+}
+
+.nav-menu-trigger:hover {
+    background: var(--hover-bg);
+    color: var(--text);
+}
+
+.nav-menu-trigger[aria-expanded="true"] {
+    background: var(--fill-segment);
+    color: var(--accent);
+}
+
+/* Botão de ícone da barra: sem fundo até o hover (estilo macOS). */
+.topbar-icon-button {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    transition: background-color var(--dur) ease, transform var(--dur) ease;
+}
+
+.topbar-icon-button:hover,
+.topbar-icon-button[aria-expanded="true"] {
+    background: var(--fill-segment);
+    color: var(--text);
+}
+
+.topbar-icon-button:active {
+    transform: scale(0.94);
+}
+
+/* Ação principal da barra: pílula com acento suave. */
+.topbar-primary-button {
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 0 var(--space-6) 0 var(--space-5);
+    border-radius: var(--radius-pill);
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    font-size: var(--fs-md);
+    font-weight: var(--fw-semibold);
+    white-space: nowrap;
+    transition: background-color var(--dur) ease, color var(--dur) ease, transform var(--dur) ease;
+}
+
+.topbar-primary-button:hover,
+.topbar-primary-button[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--accent-contrast);
+}
+
+.topbar-primary-button:active {
+    transform: scale(0.96);
+}
+
+.topbar-primary-button .icon {
+    width: 18px;
+    height: 18px;
+}
+
+
+/* ---------- 4. Barra de ferramentas lateral ----------
+   48 px só com ícones; 240 px expandida com rótulos e títulos de grupo. */
+
+.toolbar {
+    position: relative;
+    z-index: 120;
+    flex: none;
+    width: var(--toolbar-w);
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-3);
+    background: var(--glass-bg-solid);
+    border-right: 1px solid var(--border-hairline);
+    color: var(--text-muted);
+    transition: width var(--dur) var(--ease);
+}
+
+.toolbar.is-expanded {
+    width: var(--toolbar-w-expanded);
+}
+
+.toolbar-group + .toolbar-group {
+    margin-top: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border-hairline);
+}
+
+.toolbar-group-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.toolbar.is-expanded .toolbar-group-title {
+    position: static;
+    width: auto;
+    height: auto;
+    clip: auto;
+    padding: 1px var(--space-4) 3px;
+    color: var(--text-muted);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.02em;
+}
+
+.toolbar-item {
+    width: 100%;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    white-space: nowrap;
+    transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+
+.toolbar-item + .toolbar-item {
+    margin-top: var(--space-1);
+}
+
+.toolbar-item:hover:not(:disabled) {
+    background: var(--hover-bg);
+    color: var(--text);
+}
+
+.toolbar-item:focus-visible {
+    outline-offset: -2px;
+}
+
+.toolbar-item[aria-pressed="true"],
+.toolbar-item[aria-expanded="true"] {
+    color: var(--accent-text);
+    background: var(--accent-soft);
+}
+
+.toolbar-item:disabled {
+    color: var(--text-disabled);
+}
+
+.toolbar-label {
+    display: none;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--fs-md);
+    font-weight: var(--fw-medium);
+    text-overflow: ellipsis;
+}
+
+.toolbar.is-expanded .toolbar-label {
+    display: block;
+}
+
+
+/* ---------- 5. Painel de vidro e janela central ----------
+   .side-panel flutua sobre o conteúdo (ferramentas que mudam a vista).
+   .side-panel-center é a janela modal (Configurações, Sobre...). */
+
+.side-panel {
+    width: var(--sidebar-w);
+    max-width: calc(100% - 16px);
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    background: var(--glass-bg);
+    box-shadow: var(--shadow-lg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    color: var(--text);
+    font-size: var(--fs-md);
+}
+
+/* Entrada/saída quando controlado por .is-open. */
+.side-panel[data-animated] {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-12px);
+    transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease), visibility 0s linear var(--dur);
+}
+
+.side-panel[data-animated].is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+
+.side-panel-center {
+    width: min(600px, calc(100vw - 48px));
+    max-width: none;
+    max-height: min(760px, calc(100vh - 96px));
+    background: var(--glass-bg-solid);
+    box-shadow: var(--shadow-dialog);
+}
+
+.side-panel-header {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    padding: var(--space-7) var(--space-6) var(--space-5) var(--space-8);
+}
+
+.side-panel-center .side-panel-header {
+    padding: 18px var(--space-8) var(--space-6) var(--space-10);
+}
+
+.side-panel-icon {
+    color: var(--accent-text);
+}
+
+.side-panel-heading {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+/* Linha pequena acima do título (contexto: nome da camada, seção...). */
+.side-panel-kicker {
+    overflow: hidden;
+    color: var(--text-muted);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-medium);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.side-panel-kicker:empty {
+    display: none;
+}
+
+.side-panel-title {
+    color: var(--text);
+    font-size: var(--fs-lg);
+    font-weight: var(--fw-semibold);
+    letter-spacing: var(--tracking-tight);
+}
+
+.side-panel-center .side-panel-title {
+    font-size: var(--fs-xl);
+}
+
+.side-panel-close {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--fill-segment);
+    color: var(--text-muted);
+    transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+
+.side-panel-close:hover {
+    background: var(--fill-segment-hover);
+    color: var(--text);
+}
+
+.side-panel-close .icon {
+    width: 16px;
+    height: 16px;
+}
+
+.side-panel-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 var(--space-6) var(--space-7);
+}
+
+.side-panel-center .side-panel-body {
+    padding: 0 var(--space-10) var(--space-10);
+}
+
+/* Fundo escurecido atrás da janela central. */
+.window-scrim {
+    position: fixed;
+    inset: 0;
+    background: var(--scrim);
+}
+
+
+/* ---------- 6. Botões ---------- */
+
+.button {
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-6);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-solid);
+    color: var(--text-label);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-medium);
+    white-space: nowrap;
+    transition: background-color var(--dur) ease, border-color var(--dur) ease, filter var(--dur) ease;
+}
+
+.button:hover:not(:disabled) {
+    background: var(--hover-bg);
+    color: var(--text);
+}
+
+.button:disabled {
+    opacity: 0.45;
+}
+
+.button-primary {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-contrast);
+    font-weight: var(--fw-semibold);
+}
+
+.button-primary:hover:not(:disabled) {
+    background: var(--accent);
+    color: var(--accent-contrast);
+    filter: brightness(1.06);
+}
+
+.button-danger {
+    border-color: var(--danger);
+    background: var(--danger);
+    color: var(--danger-contrast);
+    font-weight: var(--fw-semibold);
+}
+
+.button-danger:hover:not(:disabled) {
+    background: var(--danger);
+    color: var(--danger-contrast);
+    filter: brightness(1.06);
+}
+
+.button-ghost {
+    border-color: transparent;
+    background: transparent;
+}
+
+.icon-button {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
+    color: var(--text-subtle);
+}
+
+.icon-button:hover {
+    background: var(--hover-bg);
+    color: var(--text);
+}
+
+.icon-button .icon {
+    width: 18px;
+    height: 18px;
+}
+
+
+/* ---------- 7. Campos de formulário ---------- */
+
+.field {
+    display: grid;
+    gap: var(--space-2);
+}
+
+.field-inline {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+}
+
+/* Rótulo em versalete: pequeno, maiúsculo, espaçado. */
+.field-label {
+    color: var(--text-subtle);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+}
+
+.input,
+.select,
+.field input,
+.field select,
+.field textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 32px;
+    padding: 5px var(--space-4);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-solid);
+    color: var(--text);
+    font-size: var(--fs-md);
+    transition: border-color var(--dur-fast) var(--ease);
+}
+
+.input:focus,
+.select:focus,
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+    border-color: var(--accent);
+    outline: none;
+}
+
+.field.is-disabled {
+    opacity: 0.45;
+}
+
+.field.has-error input,
+.field.has-error select {
+    border-color: var(--danger);
+}
+
+.field-hint {
+    color: var(--text-muted);
+    font-size: 11.5px;
+    line-height: 1.35;
+}
+
+.field-error {
+    color: var(--danger-text);
+    font-size: var(--fs-sm);
+}
+
+/* Busca em pílula. */
+.search-pill {
+    height: 40px;
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: 0 var(--space-7);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-pill);
+    background: var(--glass-bg);
+    box-shadow: var(--shadow-lg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    color: var(--text-muted);
+}
+
+.search-pill input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-size: var(--fs-md);
+    outline: none;
+}
+
+
+/* ---------- 8. Abas, segmentado e interruptor ---------- */
+
+.tabs {
+    display: inline-flex;
+    padding: var(--space-1);
+    border-radius: var(--radius-sm);
+    background: var(--hover-bg);
+}
+
+.tab {
+    padding: 5px var(--space-7);
+    border-radius: 7px;
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-medium);
+}
+
+.tab[aria-selected="true"] {
+    background: var(--color-surface-solid);
+    color: var(--text);
+    box-shadow: var(--shadow-segment);
+}
+
+/* Controle segmentado (escolha única, role="radiogroup"). */
+.segmented {
+    background: var(--fill-segment);
+}
+
+.segmented .tab[aria-checked="true"] {
+    background: var(--segment-selected);
+    color: var(--text);
+    font-weight: var(--fw-semibold);
+    box-shadow: var(--shadow-segment);
+}
+
+/* Interruptor estilo iOS: <input type="checkbox" class="switch" role="switch">. */
+.switch {
+    position: relative;
+    flex: none;
+    width: 42px;
+    height: 26px;
+    border-radius: var(--radius-pill);
+    background: var(--fill-segment-hover);
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: background-color var(--dur-fast) var(--ease);
+}
+
+.switch::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+    transition: transform var(--dur-fast) var(--ease);
+}
+
+.switch:checked {
+    background: var(--accent);
+}
+
+.switch:checked::before {
+    transform: translateX(16px);
+}
+
+.switch:disabled {
+    cursor: default;
+    opacity: 0.4;
+}
+
+
+/* ---------- 9. Badge, "Em breve", kbd ---------- */
+
+.badge {
+    min-width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+}
+
+.badge-danger {
+    background: var(--danger);
+    color: var(--danger-contrast);
+}
+
+.pill-soon {
+    flex: none;
+    padding: 3px var(--space-4);
+    border-radius: var(--radius-pill);
+    background: var(--fill-segment);
+    color: var(--text-subtle);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    white-space: nowrap;
+}
+
+kbd {
+    min-width: 22px;
+    display: inline-block;
+    padding: 1px var(--space-3);
+    border: 0.5px solid var(--border-hairline);
+    border-radius: 6px;
+    background: var(--fill-segment);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--fs-sm);
+    text-align: center;
+}
+
+
+/* ---------- 10. Cartão e linha de configuração ---------- */
+
+.card {
+    display: grid;
+    gap: var(--space-5);
+    align-content: start;
+    min-width: 0;
+    padding: var(--space-5) var(--space-6);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    background: var(--glass-bg-strong);
+}
+
+.card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-5);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--border-hairline);
+}
+
+.card-title {
+    overflow: hidden;
+    color: var(--text);
+    font-size: var(--fs-md);
+    font-weight: 650;
+    letter-spacing: -0.1px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.card-subtitle {
+    margin-top: var(--space-1);
+    color: var(--text-subtle);
+    font-size: var(--fs-xs);
+}
+
+.card-actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+/* Lista de ajustes: texto à esquerda, controle à direita, filete entre linhas. */
+.settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+    padding: var(--space-4) 0;
+}
+
+.settings-row + .settings-row {
+    border-top: 0.5px solid var(--border-hairline);
+}
+
+.settings-text {
+    display: grid;
+    gap: var(--space-1);
+}
+
+.settings-label {
+    color: var(--text);
+    font-size: var(--fs-md);
+    font-weight: var(--fw-medium);
+}
+
+.settings-hint {
+    color: var(--text-muted);
+    font-size: 11.5px;
+    line-height: 1.35;
+}
+
+/* Par rótulo/valor (fichas de atributos). */
+.kv {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5) var(--space-6);
+}
+
+.kv dt {
+    color: var(--text-field-label);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+}
+
+.kv dd {
+    color: var(--text);
+    font-size: var(--fs-md);
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* ---------- 11. Menu suspenso / contexto ---------- */
+
+.menu {
+    min-width: 220px;
+    max-width: min(360px, calc(100vw - 16px));
+    padding: 5px;
+    border: 0.5px solid var(--glass-border);
+    border-radius: var(--radius-sm);
+    background: var(--glass-bg-solid);
+    box-shadow: var(--shadow-lg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    color: var(--text);
+    animation: menu-in var(--dur-fast) var(--ease);
+}
+
+@keyframes menu-in {
+    from {
+        opacity: 0;
+        transform: translateY(-3px);
+    }
+}
+
+/* Linha: marcação · ícone · rótulo · atalho/›. */
+.menu-item {
+    width: 100%;
+    min-height: 24px;
+    display: grid;
+    grid-template-columns: 18px auto 1fr auto;
+    align-items: center;
+    gap: 0 var(--space-3);
+    padding: var(--space-1) var(--space-4) var(--space-1) var(--space-2);
+    border-radius: var(--radius-xs);
+    color: var(--text);
+    font-size: var(--fs-md);
+    line-height: 20px;
+    text-align: left;
+    white-space: nowrap;
+    outline: none;
+}
+
+/* Seleção (mouse ou teclado) em pílula de acento. */
+.menu-item:not(.is-disabled):hover,
+.menu-item:not(.is-disabled):focus,
+.menu-item[aria-expanded="true"] {
+    background: var(--accent);
+    color: var(--accent-contrast);
+}
+
+.menu-item.is-disabled {
+    color: var(--text-disabled);
+    cursor: default;
+}
+
+.menu-label {
+    grid-column: 3;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.menu-shortcut {
+    grid-column: 4;
+    padding-left: 18px;
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+    letter-spacing: var(--tracking-label);
+}
+
+.menu-item:not(.is-disabled):hover .menu-shortcut,
+.menu-item:not(.is-disabled):focus .menu-shortcut {
+    color: inherit;
+}
+
+.menu-separator {
+    height: 1px;
+    margin: 5px var(--space-4);
+    background: var(--border-hairline);
+}
+
+.menu-heading {
+    padding: var(--space-2) var(--space-4) var(--space-1) 28px;
+    color: var(--text-muted);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+}
+
+/* Cartão popover (ex.: "Em breve"): entra com leve escala. */
+.popover-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    padding: var(--space-6);
+    border: 0.5px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-opaque);
+    box-shadow: var(--shadow-lg);
+    animation: pop-in 180ms var(--ease-pop);
+}
+
+@keyframes pop-in {
+    from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.96);
+    }
+}
+
+
+/* ---------- 12. Tooltip ---------- */
+
+.tooltip {
+    padding: 5px 9px;
+    border: 0.5px solid var(--glass-border);
+    border-radius: var(--radius-sm);
+    background: var(--glass-bg-solid);
+    box-shadow: var(--shadow-sm);
+    color: var(--text);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-medium);
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+
+/* ---------- 13. Esqueleto, vazio e erro ---------- */
+
+.skeleton {
+    display: block;
+    border-radius: var(--radius-pill);
+    background: var(--fill-segment-hover);
+    animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-pulse {
+    50% {
+        opacity: 0.45;
+    }
+}
+
+.skeleton-line {
+    height: 10px;
+}
+
+.skeleton-block {
+    display: grid;
+    gap: var(--space-5);
+    padding: var(--space-6);
+    border-radius: var(--radius-md);
+    background: var(--glass-bg-strong);
+}
+
+.empty-state {
+    padding: var(--space-4);
+    color: var(--text-subtle);
+    font-size: var(--fs-sm);
+}
+
+.error-state {
+    display: grid;
+    gap: var(--space-2);
+    color: var(--danger-text);
+    font-size: var(--fs-sm);
+}
+
+
+/* ---------- 14. Movimento reduzido ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+
+/* ---------- Só desta página de referência ---------- */
+html, body { height: auto; }
+body { overflow-x: hidden; }
+
+.doc {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding-block: var(--space-12) 64px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: grid;
+    gap: 40px;
+}
+
+.doc-head { display: grid; gap: var(--space-4); }
+.doc-head p { max-width: 68ch; color: var(--text-muted); font-size: var(--fs-lg); line-height: 1.45; }
+.doc-head .brand-name { font-size: 28px; }
+
+.doc-section { display: grid; gap: var(--space-8); min-width: 0; }
+.doc-section > h2 {
+    color: var(--text);
+    font-size: var(--fs-xl);
+    font-weight: var(--fw-semibold);
+    letter-spacing: var(--tracking-tight);
+}
+.doc-section > p { max-width: 68ch; color: var(--text-muted); line-height: 1.45; }
+.doc-code {
+    font-family: ui-monospace, "SF Mono", Consolas, monospace;
+    font-size: var(--fs-sm);
+    color: var(--text-field-label);
+}
+
+/* Moldura com a aplicação de exemplo */
+.shell {
+    height: 560px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    box-shadow: var(--shadow-lg);
+}
+.shell-main { flex: 1; min-height: 0; display: flex; }
+.shell-canvas {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 70% 30%, color-mix(in srgb, var(--chart-3) 45%, transparent), transparent 55%),
+        radial-gradient(ellipse at 30% 80%, color-mix(in srgb, var(--chart-2) 35%, transparent), transparent 50%),
+        repeating-linear-gradient(35deg, transparent 0 38px, color-mix(in srgb, var(--text) 6%, transparent) 38px 39px),
+        var(--color-canvas);
+}
+.shell-canvas .side-panel { position: absolute; top: 8px; left: 8px; max-height: calc(100% - 16px); }
+.shell-canvas .search-pill { position: absolute; top: 8px; right: 8px; width: 260px; }
+.shell .toolbar { height: 100%; }
+
+.grid { display: grid; gap: var(--space-8); grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+.stack { display: grid; gap: var(--space-6); }
+
+.swatches { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.swatch { display: grid; gap: var(--space-2); }
+.swatch-chip { height: 56px; border-radius: var(--radius-sm); border: 1px solid var(--border-hairline); }
+.swatch-name { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: var(--fs-xs); color: var(--text); }
+.swatch-use { font-size: var(--fs-xs); color: var(--text-muted); }
+
+.type-row { display: grid; grid-template-columns: 110px 1fr; align-items: baseline; gap: var(--space-6); padding: var(--space-4) 0; }
+.type-row + .type-row { border-top: 0.5px solid var(--border-hairline); }
+.type-row .doc-code { color: var(--text-muted); }
+
+.radius-demo { width: 72px; height: 48px; background: var(--glass-bg-strong); border: 1px solid var(--accent-text); }
+.shadow-demo { width: 120px; height: 64px; border-radius: var(--radius-md); background: var(--color-surface-opaque); }
+.chart-bar { height: 28px; border-radius: 4px; color: var(--chart-on); font-size: var(--fs-xs); font-weight: 600; display: flex; align-items: center; padding: 0 8px; font-variant-numeric: tabular-nums; }
+
+.panel-static { position: static !important; }
+
+@media (max-width: 720px) {
+    .shell .toolbar { display: none; }
+    .shell-canvas .search-pill { display: none; }
+    .shell .nav-menu-trigger { display: none; }
+    .type-row { grid-template-columns: 1fr; gap: var(--space-1); }
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<!-- Sprite de ícones do WebGIS. Uso: <svg class="icon"><use href="#ic-camadas"/></svg> -->
+<symbol id="ic-mapa-base" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"> <rect x="8" y="8" width="36" height="36" style="fill:var(--icon-fill,#e6f0f9)"/> <rect x="16" y="15" width="5" height="5"/><rect x="31" y="26" width="5" height="5"/><rect x="17" y="33" width="4" height="4"/> <rect x="52" y="8" width="36" height="36" style="fill:var(--icon-bg,#ffffff)"/> <path d="M68 8 C65 13 71 16 68 21 C65 26 73 28 75 33 C77 38 83 37 88 40 L88 8 Z" style="fill:var(--icon-fill,#e6f0f9)"/> <rect x="8" y="52" width="36" height="36" style="fill:var(--icon-bg,#ffffff)"/> <path d="M8 74 C14 72 15 66 21 68 C27 70 29 62 35 64 C40 66 39 74 44 77 L44 88 L8 88 Z" style="fill:var(--icon-fill,#e6f0f9)"/> <rect x="52" y="52" width="36" height="36" style="fill:var(--icon-fill,#e6f0f9)"/> <path d="M75 52 L70 69 L52 75 M70 69 L80 88"/></symbol>
+<symbol id="ic-camadas" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M48 51 L82 66 L48 81 L14 66 Z" style="fill:var(--icon-fill,#e6f0f9)"/><path d="M48 34 L82 49 L48 64 L14 49 Z" style="fill:var(--icon-fill,#e6f0f9)"/><path d="M48 17 L82 32 L48 47 L14 32 Z" style="fill:var(--icon-fill,#e6f0f9)"/></symbol>
+<symbol id="ic-estilos" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"> <path d="M44 22 C24 22 9 34 9 50 C9 64 23 73 40 73 C49 73 51 66 47 62 C43 58 46 51 53 53 C61 55 71 55 73 45 C76 31 62 22 44 22 Z" style="fill:var(--icon-bg,#ffffff)"/> <circle cx="31" cy="37" r="5"/><circle cx="24" cy="53" r="5"/><circle cx="46" cy="33" r="4"/> <g transform="translate(48 70) rotate(-51.3)" style="fill:var(--icon-bg,#ffffff)"> <path d="M0 0 C2 -4 6 -5 10 -4 L10 4 C6 5 2 4 0 0 Z" style="fill:var(--icon-fill,#e6f0f9)"/> <rect x="10" y="-4" width="8" height="8"/> <path d="M18 -3 L62 -2 A2 2 0 0 1 62 2 L18 3 Z"/> </g></symbol>
+<symbol id="ic-popups" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"> <path d="M8 14 H66 V54 H26 L15 65 V54 H8 Z" style="fill:var(--icon-bg,#ffffff)"/> <path d="M17 25 H57 M17 33 H57 M17 41 H42"/> <path d="M79.7 63.4 L83.9 63.9 L83.9 68.1 L79.7 68.6 L78.1 72.4 L80.7 75.8 L77.8 78.7 L74.4 76.1 L70.6 77.7 L70.1 81.9 L65.9 81.9 L65.4 77.7 L61.6 76.1 L58.2 78.7 L55.3 75.8 L57.9 72.4 L56.3 68.6 L52.1 68.1 L52.1 63.9 L56.3 63.4 L57.9 59.6 L55.3 56.2 L58.2 53.3 L61.6 55.9 L65.4 54.3 L65.9 50.1 L70.1 50.1 L70.6 54.3 L74.4 55.9 L77.8 53.3 L80.7 56.2 L78.1 59.6 Z" style="fill:var(--icon-bg,#ffffff)"/><circle cx="68" cy="66" r="5" style="fill:var(--icon-fill,#e6f0f9)"/></symbol>
+<symbol id="ic-salvar-mapa" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"> <path d="M26 8 H82 V66"/> <rect x="16" y="18" width="56" height="62" style="fill:var(--icon-bg,#ffffff)"/> <path d="M50 18 C46 26 54 30 48 36 C42 42 52 48 46 54 C41 60 47 66 41 71 C38 74 39 78 38 80 L72 80 L72 18 Z" style="fill:var(--icon-fill,#e6f0f9)"/> <path d="M16 66 C22 62 24 68 29 66 C33 64 32 73 34 80 L16 80 Z" style="fill:var(--icon-fill,#e6f0f9)"/> <path d="M72 50 H80 V72 H88 L76 87 L64 72 H72 Z" style="fill:var(--icon-bg,#ffffff)"/></symbol>
+<symbol id="ic-zoom-mais" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 L20 20"/><path d="M10.5 7.8 V13.2 M7.8 10.5 H13.2"/></symbol>
+<symbol id="ic-zoom-menos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 L20 20"/><path d="M7.8 10.5 H13.2"/></symbol>
+<symbol id="ic-apresentar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="11.5" rx="1.5"/><path d="M12 16 V19.5 M8.5 19.5 H15.5"/><path d="M10.5 8 L14 10.25 L10.5 12.5 Z"/></symbol>
+<symbol id="ic-grafico-barras" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4 V20 H20"/><rect x="7" y="11" width="2.6" height="9"/><rect x="11.5" y="6" width="2.6" height="14"/><rect x="16" y="13" width="2.6" height="7"/></symbol>
+<symbol id="ic-grafico-linhas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4 V20 H20"/><path d="M6.5 16 L9.5 11 L12.5 14 L15.5 7.5 L19.5 12"/></symbol>
+<symbol id="ic-grafico-pizza" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 12 V4 M12 12 H20 M12 12 L8.6 19.2"/></symbol>
+<symbol id="ic-histograma" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4 V20 H20"/><path d="M6.5 20 V15 H9 V10 H11.5 V6.5 H14 V9 H16.5 V13 H19 V20"/><path d="M9 20 V15 M11.5 20 V10 M14 20 V9 M16.5 20 V13" stroke-width="1.1"/></symbol>
+<symbol id="ic-dispersao" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4 V20 H20"/><circle cx="7" cy="16" r="1" fill="currentColor" stroke="none"/><circle cx="9" cy="13" r="1" fill="currentColor" stroke="none"/><circle cx="10" cy="17" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="13" cy="14" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1" fill="currentColor" stroke="none"/><circle cx="16" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="18" cy="7" r="1" fill="currentColor" stroke="none"/><circle cx="18" cy="13" r="1" fill="currentColor" stroke="none"/></symbol>
+<symbol id="ic-boxplot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4 V8 M8 16 V20 M6.5 4 H9.5 M6.5 20 H9.5"/><rect x="5.5" y="8" width="5" height="8" rx="0.5"/><path d="M5.5 11.5 H10.5"/><path d="M16 6 V9.5 M16 16.5 V19 M14.5 6 H17.5 M14.5 19 H17.5"/><rect x="13.5" y="9.5" width="5" height="7" rx="0.5"/><path d="M13.5 13.5 H18.5"/></symbol>
+<symbol id="ic-adicionar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5 V19 M5 12 H19"/></symbol>
+<symbol id="ic-fechar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5 L17.5 17.5 M17.5 6.5 L6.5 17.5"/></symbol>
+<symbol id="ic-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7 H20 M4 12 H20 M4 17 H20"/></symbol>
+<symbol id="ic-editar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5 L5.3 15.7 L15.4 5.6 a1.9 1.9 0 0 1 2.7 0 l.3 .3 a1.9 1.9 0 0 1 0 2.7 L8.3 18.7 Z"/><path d="M13.6 7.4 L16.6 10.4"/></symbol>
+<symbol id="ic-notificacoes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 16.5 V11 a5.5 5.5 0 0 1 11 0 V16.5 L19 18 H5 Z"/><path d="M10 20.5 a2.2 2.2 0 0 0 4 0"/></symbol>
+<symbol id="ic-usuario" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="10" r="3"/><path d="M6.6 18.2 c1.2 -2.3 3.1 -3.5 5.4 -3.5 s4.2 1.2 5.4 3.5"/></symbol>
+<symbol id="ic-tema-claro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.8"/><path d="M12 3.5 V5.5 M12 18.5 V20.5 M3.5 12 H5.5 M18.5 12 H20.5 M6 6 L7.4 7.4 M16.6 16.6 L18 18 M6 18 L7.4 16.6 M16.6 7.4 L18 6"/></symbol>
+<symbol id="ic-tema-escuro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.6 A7.8 7.8 0 1 1 9.4 4.5 A6.2 6.2 0 0 0 19.5 14.6 Z"/></symbol>
+<symbol id="ic-adicionar-camada" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4 L18.5 7.8 L11 11.6 L3.5 7.8 Z"/><path d="M3.5 12 L11 15.8 L12.6 15"/><path d="M3.5 16.2 L11 20 L12.6 19.2"/><path d="M18 13.5 V20.5 M14.5 17 H21.5"/></symbol>
+<symbol id="ic-camadas-ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 L20 8 L12 12 L4 8 Z"/><path d="M4 12 L12 16 L20 12"/><path d="M4 16 L12 20 L20 16"/></symbol>
+<symbol id="ic-tabela" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="1.5"/><path d="M4 9.5 H20 M4 14.2 H20 M10 9.5 V19"/></symbol>
+<symbol id="ic-mapa-base-ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5 L9 4.5 L15 6.5 L20 4.5 V17.5 L15 19.5 L9 17.5 L4 19.5 Z"/><path d="M9 4.5 V17.5 M15 6.5 V19.5"/></symbol>
+<symbol id="ic-legenda" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="4" height="4" rx="1"/><rect x="4" y="10" width="4" height="4" rx="1"/><rect x="4" y="15" width="4" height="4" rx="1"/><path d="M11 7 H20 M11 12 H20 M11 17 H17"/></symbol>
+<symbol id="ic-favoritos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.2 L14.4 9 L19.6 9.7 L15.8 13.4 L16.7 18.6 L12 16.1 L7.3 18.6 L8.2 13.4 L4.4 9.7 L9.6 9 Z"/></symbol>
+<symbol id="ic-salvar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5 H15.5 L19.5 8.5 V19 a.5 .5 0 0 1 -.5 .5 H5 a.5 .5 0 0 1 -.5 -.5 V5 a.5 .5 0 0 1 .5 -.5 Z"/><path d="M8 4.5 V9 H14.5 V4.5"/><rect x="7.5" y="13" width="9" height="6.5"/></symbol>
+<symbol id="ic-configuracoes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.00 3.80 L13.60 3.96 L14.45 6.09 L15.56 6.68 L17.80 6.20 L18.82 7.44 L17.91 9.55 L18.28 10.75 L20.20 12.00 L20.04 13.60 L17.91 14.45 L17.32 15.56 L17.80 17.80 L16.56 18.82 L14.45 17.91 L13.25 18.28 L12.00 20.20 L10.40 20.04 L9.55 17.91 L8.44 17.32 L6.20 17.80 L5.18 16.56 L6.09 14.45 L5.72 13.25 L3.80 12.00 L3.96 10.40 L6.09 9.55 L6.68 8.44 L6.20 6.20 L7.44 5.18 L9.55 6.09 L10.75 5.72 Z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+<symbol id="ic-compartilhar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.8 V14 M8.5 7.3 L12 3.8 L15.5 7.3"/><path d="M8.5 10.5 H6.5 a1 1 0 0 0 -1 1 V19 a1 1 0 0 0 1 1 H17.5 a1 1 0 0 0 1 -1 V11.5 a1 1 0 0 0 -1 -1 H15.5"/></symbol>
+<symbol id="ic-incorporar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 7.5 L4 12 L8.5 16.5 M15.5 7.5 L20 12 L15.5 16.5 M13.5 5.5 L10.5 18.5"/></symbol>
+<symbol id="ic-imprimir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9 V4.5 H17 V9"/><rect x="4" y="9" width="16" height="7.5" rx="1.5"/><path d="M7 14 H17 V19.5 H7 Z"/></symbol>
+<symbol id="ic-informacao" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11 V16.5 M12 7.9 V8"/></symbol>
+<symbol id="ic-expandir-painel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7 L11 12 L6 17 M13 7 L18 12 L13 17"/></symbol>
+<symbol id="ic-recolher-painel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 7 L13 12 L18 17 M11 7 L6 12 L11 17"/></symbol>
+<symbol id="ic-propriedades" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7 H13.5 M17.5 7 H20 M4 12 H7.5 M11.5 12 H20 M4 17 H11.5 M15.5 17 H20"/><circle cx="15.5" cy="7" r="2"/><circle cx="9.5" cy="12" r="2"/><circle cx="13.5" cy="17" r="2"/></symbol>
+<symbol id="ic-estilos-ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 C7.6 4 4 7.4 4 11.6 C4 15.6 7.3 19 11.2 19 c1.4 0 2 -.9 1.6 -2 c-.4 -1.2 .4 -2.4 1.7 -2.4 H17 c1.7 0 3 -1.3 3 -3 C20 7.2 16.4 4 12 4 Z"/><circle cx="8.5" cy="11" r="1"/><circle cx="11" cy="7.8" r="1"/><circle cx="15" cy="8.5" r="1"/></symbol>
+<symbol id="ic-filtro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5 H20 L14 12.5 V18.5 L10 20 V12.5 Z"/></symbol>
+<symbol id="ic-efeitos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4 L11.5 8.5 L16 10 L11.5 11.5 L10 16 L8.5 11.5 L4 10 L8.5 8.5 Z"/><path d="M17 14 L17.8 16.2 L20 17 L17.8 17.8 L17 20 L16.2 17.8 L14 17 L16.2 16.2 Z"/></symbol>
+<symbol id="ic-popups-ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5 H19 a1 1 0 0 1 1 1 V15 a1 1 0 0 1 -1 1 H10 L6 19.5 V16 H5 a1 1 0 0 1 -1 -1 V6 a1 1 0 0 1 1 -1 Z"/><path d="M8 9 H16 M8 12.5 H13"/></symbol>
+<symbol id="ic-rotulos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 7 V5 H18.5 V7 M12 5 V19 M9 19 H15"/></symbol>
+<symbol id="ic-campos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="5.5" rx="1.2"/><rect x="4" y="13.5" width="16" height="5.5" rx="1.2"/><path d="M7 7.75 H11 M7 16.25 H11"/></symbol>
+<symbol id="ic-desenho" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18.5 C7 18.5 7 14.5 10 14.5 S13 18.5 16 17.5"/><path d="M14.3 9.7 L18 6 a1.4 1.4 0 0 1 2 2 L16.3 11.7 L13.8 12.2 Z"/></symbol>
+<symbol id="ic-analise" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 L20 20"/><path d="M7.5 12.2 L9.5 10.2 L11.2 11.7 L13.5 9"/></symbol>
+<symbol id="ic-ferramentas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.6 4.3 a4.2 4.2 0 0 0 -4.9 5.6 L4.6 15 a1.9 1.9 0 0 0 2.7 2.7 L12.4 12.6 a4.2 4.2 0 0 0 5.6 -4.9 L15.6 10.1 L13.9 10.1 L13.9 8.4 Z"/></symbol>
+<symbol id="ic-busca" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 L20 20"/></symbol>
+<symbol id="ic-localizacao" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 4.5 L4.5 11 L11 13 L13 19.5 Z"/></symbol>
+<symbol id="ic-inicio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11 L12 4.5 L19.5 11"/><path d="M6.5 9.5 V19.5 H17.5 V9.5"/><path d="M10 19.5 V14.5 H14 V19.5"/></symbol>
+<symbol id="ic-medir" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 15.6 L15.6 3.8 L20.2 8.4 L8.4 20.2 Z"/><path d="M7 12.4 L8.6 14 M9.6 9.8 L11.6 11.8 M12.2 7.2 L13.8 8.8"/></symbol>
+<symbol id="ic-exportar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 V14 M8 10 L12 14 L16 10"/><path d="M5 15.5 V19 a1 1 0 0 0 1 1 H18 a1 1 0 0 0 1 -1 V15.5"/></symbol>
+<symbol id="ic-copiar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5 V5.5 a1 1 0 0 0 -1 -1 H5.5 a1 1 0 0 0 -1 1 V14.5 a1 1 0 0 0 1 1 H8.5"/></symbol>
+</svg>
+
+
+<main class="doc">
+
+    <header class="doc-head">
+        <span class="brand-name">Bambuí<span class="brand-accent">Geo</span></span>
+        <p>Design system extraído do WebGIS para as outras aplicações. Vidro fosco sobre o conteúdo, tipografia do sistema, verde Bambuí como acento. Escuro por padrão; use o botão de tema na barra abaixo para ver o claro.</p>
+    </header>
+
+    <!-- ===== Aplicação de exemplo ===== -->
+    <section class="doc-section" aria-labelledby="s-shell">
+        <h2 id="s-shell">Estrutura da aplicação</h2>
+        <p>Barra superior de 48 px, barra de ferramentas lateral de 48 px (240 px expandida), painel de vidro de 320 px flutuando sobre a área de trabalho.</p>
+
+        <div class="shell">
+            <div class="topbar">
+                <div class="topbar-start">
+                    <div class="brand">
+                        <span class="brand-name">Web<span class="brand-accent">GIS</span></span>
+                    </div>
+                    <button type="button" class="nav-menu-trigger" aria-expanded="true">Análise</button>
+                    <button type="button" class="nav-menu-trigger" aria-expanded="false">Safra</button>
+                    <button type="button" class="nav-menu-trigger" aria-expanded="false">Relatórios</button>
+                </div>
+                <div class="topbar-actions">
+                    <button type="button" class="topbar-icon-button" aria-label="Notificações"><svg class="icon" aria-hidden="true"><use href="#ic-notificacoes"/></svg></button>
+                    <button type="button" id="theme-toggle" class="topbar-icon-button" aria-pressed="true" aria-label="Ativar modo claro">
+                        <svg class="icon" aria-hidden="true"><use href="#ic-tema-claro"/></svg>
+                    </button>
+                    <button type="button" class="topbar-primary-button" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#ic-apresentar"/></svg>Apresentar</button>
+                </div>
+            </div>
+            <div class="shell-main">
+                <nav class="toolbar" id="demo-toolbar" aria-label="Ferramentas">
+                    <div class="toolbar-group">
+                        <span class="toolbar-group-title">Mapa</span>
+                        <button type="button" class="toolbar-item" aria-pressed="true" aria-label="Camadas"><svg class="icon" aria-hidden="true"><use href="#ic-camadas-ui"/></svg><span class="toolbar-label">Camadas</span></button>
+                        <button type="button" class="toolbar-item" aria-label="Mapa base"><svg class="icon" aria-hidden="true"><use href="#ic-mapa-base-ui"/></svg><span class="toolbar-label">Mapa base</span></button>
+                        <button type="button" class="toolbar-item" aria-label="Legenda"><svg class="icon" aria-hidden="true"><use href="#ic-legenda"/></svg><span class="toolbar-label">Legenda</span></button>
+                    </div>
+                    <div class="toolbar-group">
+                        <span class="toolbar-group-title">Dados</span>
+                        <button type="button" class="toolbar-item" aria-label="Tabela"><svg class="icon" aria-hidden="true"><use href="#ic-tabela"/></svg><span class="toolbar-label">Tabela</span></button>
+                        <button type="button" class="toolbar-item" aria-label="Filtro"><svg class="icon" aria-hidden="true"><use href="#ic-filtro"/></svg><span class="toolbar-label">Filtro</span></button>
+                        <button type="button" class="toolbar-item" disabled aria-label="Análise (em breve)"><svg class="icon" aria-hidden="true"><use href="#ic-analise"/></svg><span class="toolbar-label">Análise</span></button>
+                    </div>
+                    <div class="toolbar-group">
+                        <button type="button" class="toolbar-item" id="toolbar-expand" aria-label="Expandir barra"><svg class="icon" aria-hidden="true"><use href="#ic-expandir-painel"/></svg><span class="toolbar-label">Recolher</span></button>
+                    </div>
+                </nav>
+                <div class="shell-canvas">
+                    <section class="side-panel" aria-label="Camadas">
+                        <div class="side-panel-header">
+                            <svg class="icon side-panel-icon" aria-hidden="true"><use href="#ic-camadas-ui"/></svg>
+                            <div class="side-panel-heading">
+                                <div class="side-panel-kicker">Safra 2026/27</div>
+                                <div class="side-panel-title">Camadas</div>
+                            </div>
+                            <button type="button" class="side-panel-close" aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#ic-fechar"/></svg></button>
+                        </div>
+                        <div class="side-panel-body">
+                            <div class="card">
+                                <div class="card-header">
+                                    <div>
+                                        <div class="card-title">Talhões</div>
+                                        <div class="card-subtitle">1.284 feições · polígonos</div>
+                                    </div>
+                                    <div class="card-actions"><span class="badge">3</span></div>
+                                </div>
+                                <div class="settings-row">
+                                    <div class="settings-text"><span class="settings-label">Visível</span></div>
+                                    <input type="checkbox" class="switch" role="switch" id="sw-talhoes" checked aria-label="Talhões visível">
+                                </div>
+                                <div class="settings-row">
+                                    <div class="settings-text"><span class="settings-label">Rótulos</span><span class="settings-hint">Nome do talhão no centro</span></div>
+                                    <input type="checkbox" class="switch" role="switch" id="sw-rotulos" aria-label="Rótulos">
+                                </div>
+                            </div>
+                            <div class="card">
+                                <dl class="kv">
+                                    <div><dt>Variedade</dt><dd>RB867515</dd></div>
+                                    <div><dt>Área</dt><dd>42,7 ha</dd></div>
+                                    <div><dt>Corte</dt><dd>3º</dd></div>
+                                    <div><dt>TCH estimado</dt><dd>86,4</dd></div>
+                                </dl>
+                            </div>
+                        </div>
+                    </section>
+                    <label class="search-pill">
+                        <svg class="icon" aria-hidden="true"><use href="#ic-busca"/></svg>
+                        <input type="search" id="demo-search" placeholder="Buscar talhão, fazenda…" aria-label="Buscar">
+                        <kbd>Ctrl K</kbd>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== Cores ===== -->
+    <section class="doc-section" aria-labelledby="s-cores">
+        <h2 id="s-cores">Cores</h2>
+        <p>As amostras leem as variáveis ao vivo: troque o tema e elas mudam. Use <span class="doc-code">--accent</span> como fundo e <span class="doc-code">--accent-text</span> como texto.</p>
+        <div class="swatches" id="swatches"></div>
+        <div class="stack">
+            <div class="field-label">Paleta de gráficos (ordem fixa)</div>
+            <div class="stack" style="gap: var(--space-2)">
+                <div class="chart-bar" style="width:92%;background:var(--chart-1)">RB867515 · 38%</div>
+                <div class="chart-bar" style="width:70%;background:var(--chart-2)">CTC4 · 24%</div>
+                <div class="chart-bar" style="width:52%;background:var(--chart-3)">RB966928 · 17%</div>
+                <div class="chart-bar" style="width:38%;background:var(--chart-4)">SP81-3250 · 11%</div>
+                <div class="chart-bar" style="width:24%;background:var(--chart-5)">IACSP95-5000 · 6%</div>
+                <div class="chart-bar" style="width:16%;background:var(--chart-muted);color:var(--chart-on-muted)">Outros · 4%</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== Tipografia ===== -->
+    <section class="doc-section" aria-labelledby="s-tipo">
+        <h2 id="s-tipo">Tipografia</h2>
+        <p>Fonte do sistema, escala densa de ferramenta de trabalho. Corpo de 13 px.</p>
+        <div>
+            <div class="type-row"><span class="doc-code">--fs-xl 17/600</span><span style="font-size:var(--fs-xl);font-weight:600;letter-spacing:var(--tracking-tight)">Propriedades da camada</span></div>
+            <div class="type-row"><span class="doc-code">--fs-lg 15/600</span><span style="font-size:var(--fs-lg);font-weight:600;letter-spacing:var(--tracking-tight)">Camadas</span></div>
+            <div class="type-row"><span class="doc-code">--fs-md 13/400</span><span style="font-size:var(--fs-md)">Talhões da fazenda Santa Helena com colheita prevista para junho.</span></div>
+            <div class="type-row"><span class="doc-code">--fs-sm 12/500</span><span style="font-size:var(--fs-sm);font-weight:500;color:var(--text-label)">Exportar KML</span></div>
+            <div class="type-row"><span class="doc-code">--fs-xs 11/600</span><span class="field-label">Variedade</span></div>
+            <div class="type-row"><span class="doc-code">--fs-2xs 10</span><span style="font-size:var(--fs-2xs);color:var(--text-muted)">© OpenStreetMap · Esri</span></div>
+        </div>
+    </section>
+
+    <!-- ===== Raios e sombras ===== -->
+    <section class="doc-section" aria-labelledby="s-forma">
+        <h2 id="s-forma">Raios e elevação</h2>
+        <div class="row" style="gap: var(--space-10)">
+            <div class="stack" style="gap:4px"><div class="radius-demo" style="border-radius:var(--radius-xs)"></div><span class="doc-code">xs 5</span></div>
+            <div class="stack" style="gap:4px"><div class="radius-demo" style="border-radius:var(--radius-sm)"></div><span class="doc-code">sm 8</span></div>
+            <div class="stack" style="gap:4px"><div class="radius-demo" style="border-radius:var(--radius-md)"></div><span class="doc-code">md 14</span></div>
+            <div class="stack" style="gap:4px"><div class="radius-demo" style="border-radius:var(--radius-lg)"></div><span class="doc-code">lg 20</span></div>
+            <div class="stack" style="gap:4px"><div class="radius-demo" style="border-radius:var(--radius-pill)"></div><span class="doc-code">pill</span></div>
+        </div>
+        <div class="row" style="gap: var(--space-12)">
+            <div class="stack" style="gap:6px"><div class="shadow-demo" style="box-shadow:var(--shadow-sm)"></div><span class="doc-code">--shadow-sm</span></div>
+            <div class="stack" style="gap:6px"><div class="shadow-demo" style="box-shadow:var(--shadow-lg)"></div><span class="doc-code">--shadow-lg</span></div>
+            <div class="stack" style="gap:6px"><div class="shadow-demo" style="box-shadow:var(--shadow-dialog)"></div><span class="doc-code">--shadow-dialog</span></div>
+        </div>
+    </section>
+
+    <!-- ===== Componentes ===== -->
+    <section class="doc-section" aria-labelledby="s-comp">
+        <h2 id="s-comp">Componentes</h2>
+        <div class="grid">
+
+            <div class="card">
+                <div class="field-label">Botões</div>
+                <div class="row">
+                    <button type="button" class="button button-primary">Aplicar</button>
+                    <button type="button" class="button">Cancelar</button>
+                    <button type="button" class="button button-ghost">Limpar</button>
+                </div>
+                <div class="row">
+                    <button type="button" class="button button-danger">Excluir camada</button>
+                    <button type="button" class="button" disabled>Desabilitado</button>
+                </div>
+                <div class="row">
+                    <button type="button" class="icon-button" aria-label="Editar"><svg class="icon" aria-hidden="true"><use href="#ic-editar"/></svg></button>
+                    <button type="button" class="icon-button" aria-label="Copiar"><svg class="icon" aria-hidden="true"><use href="#ic-copiar"/></svg></button>
+                    <button type="button" class="icon-button" aria-label="Exportar"><svg class="icon" aria-hidden="true"><use href="#ic-exportar"/></svg></button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="field-label">Campos</div>
+                <div class="field">
+                    <label class="field-label" for="f-fazenda">Fazenda</label>
+                    <select id="f-fazenda"><option>Santa Helena</option><option>Boa Vista</option></select>
+                </div>
+                <div class="field">
+                    <label class="field-label" for="f-area">Área mínima (ha)</label>
+                    <input id="f-area" type="number" value="10">
+                    <span class="field-hint">Talhões menores ficam fora do resumo.</span>
+                </div>
+                <div class="field has-error">
+                    <label class="field-label" for="f-safra">Safra</label>
+                    <input id="f-safra" type="text" value="2026-27">
+                    <span class="field-error">Use o formato 2026/27.</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="field-label">Abas, segmentado, interruptor</div>
+                <div class="tabs" role="tablist">
+                    <button type="button" class="tab" role="tab" aria-selected="true">Resumo</button>
+                    <button type="button" class="tab" role="tab" aria-selected="false">Tabela</button>
+                    <button type="button" class="tab" role="tab" aria-selected="false">Gráficos</button>
+                </div>
+                <div class="tabs segmented" role="radiogroup" aria-label="Tema">
+                    <button type="button" class="tab" role="radio" data-theme-option="dark" aria-checked="true">Escuro</button>
+                    <button type="button" class="tab" role="radio" data-theme-option="light" aria-checked="false">Claro</button>
+                </div>
+                <div class="settings-row">
+                    <div class="settings-text"><span class="settings-label">Reduzir transparência</span><span class="settings-hint">Vidro sólido, sem desfoque. Mais leve em máquinas fracas.</span></div>
+                    <input type="checkbox" class="switch" role="switch" id="sw-blur" aria-label="Reduzir transparência">
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="field-label">Menu</div>
+                <div class="menu" role="menu" style="animation:none;min-width:0">
+                    <div class="menu-heading">Camada</div>
+                    <button type="button" class="menu-item" role="menuitem"><span></span><svg class="icon" style="width:16px;height:16px" aria-hidden="true"><use href="#ic-propriedades"/></svg><span class="menu-label">Propriedades</span><kbd class="menu-shortcut" style="border:0;background:none">Ctrl P</kbd></button>
+                    <button type="button" class="menu-item" role="menuitem"><span></span><svg class="icon" style="width:16px;height:16px" aria-hidden="true"><use href="#ic-tabela"/></svg><span class="menu-label">Abrir tabela</span></button>
+                    <div class="menu-separator" role="separator"></div>
+                    <button type="button" class="menu-item is-disabled" role="menuitem" aria-disabled="true"><span></span><span></span><span class="menu-label">Análise espacial</span><span class="pill-soon" style="grid-column:4">Em breve</span></button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="field-label">Selos e atalhos</div>
+                <div class="row">
+                    <span class="badge">12</span>
+                    <span class="badge badge-danger">!</span>
+                    <span class="pill-soon">Em breve</span>
+                    <kbd>Ctrl</kbd><kbd>K</kbd>
+                </div>
+                <div class="row">
+                    <span class="tooltip">Mapa base</span>
+                </div>
+                <div class="popover-card">
+                    <svg class="icon" style="color:var(--accent-text)" aria-hidden="true"><use href="#ic-informacao"/></svg>
+                    <div class="settings-text"><span class="settings-label">Assistente de IA</span><span class="settings-hint">Disponível na próxima versão.</span></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="field-label">Carregando, vazio, erro</div>
+                <div class="skeleton-block">
+                    <span class="skeleton skeleton-line" style="width:70%"></span>
+                    <span class="skeleton skeleton-line" style="width:90%"></span>
+                    <span class="skeleton skeleton-line" style="width:45%"></span>
+                </div>
+                <div class="empty-state">Nenhuma feição corresponde ao filtro.</div>
+                <div class="error-state"><strong>Não foi possível carregar a camada.</strong><span>Verifique a conexão e tente de novo.</span></div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ===== Janela central ===== -->
+    <section class="doc-section" aria-labelledby="s-janela">
+        <h2 id="s-janela">Janela central</h2>
+        <p>Configurações, Sobre e Propriedades abrem no meio da tela sobre um fundo escurecido (<span class="doc-code">.window-scrim</span>).</p>
+        <section class="side-panel side-panel-center panel-static" aria-label="Configurações" style="width:100%;max-width:600px">
+            <div class="side-panel-header">
+                <svg class="icon side-panel-icon" aria-hidden="true"><use href="#ic-configuracoes"/></svg>
+                <div class="side-panel-heading"><div class="side-panel-title">Configurações</div></div>
+                <button type="button" class="side-panel-close" aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#ic-fechar"/></svg></button>
+            </div>
+            <div class="side-panel-body">
+                <div class="settings-row">
+                    <div class="settings-text"><span class="settings-label">Unidade de área</span><span class="settings-hint">Usada em tabelas, resumos e cartões.</span></div>
+                    <div class="tabs segmented" role="radiogroup" aria-label="Unidade de área">
+                        <button type="button" class="tab" role="radio" aria-checked="true">ha</button>
+                        <button type="button" class="tab" role="radio" aria-checked="false">alq</button>
+                    </div>
+                </div>
+                <div class="settings-row">
+                    <div class="settings-text"><span class="settings-label">Abrir com a última vista</span></div>
+                    <input type="checkbox" class="switch" role="switch" id="sw-vista" checked aria-label="Abrir com a última vista">
+                </div>
+                <div class="row" style="justify-content:flex-end">
+                    <button type="button" class="button">Cancelar</button>
+                    <button type="button" class="button button-primary">Salvar</button>
+                </div>
+            </div>
+        </section>
+    </section>
+
+    <section class="doc-section" aria-labelledby="s-icones">
+        <h2 id="s-icones">Ícones</h2>
+        <p>Sprite <span class="doc-code">icons.svg</span>, traço em <span class="doc-code">currentColor</span>. Uso: <span class="doc-code">&lt;svg class="icon"&gt;&lt;use href="#ic-camadas"/&gt;&lt;/svg&gt;</span></p>
+        <div class="swatches" id="icons" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))"></div>
+    </section>
+</main>
+
+<script>
+/* ============================================================
+   BAMBUÍ GEO — TEMA (claro / escuro) e modo sem desfoque
+
+   1. Cole no <head>, ANTES do CSS, para não piscar o tema errado:
+
+      <meta name="theme-color" id="meta-theme-color" content="#1c1c1e">
+      <script>(function(){var t="dark";try{if(localStorage.getItem("APP-theme")==="light"){t="light";}}catch(e){}document.documentElement.setAttribute("data-theme",t);})();<\/script>
+
+   2. Carregue este arquivo no fim do <body> e troque STORAGE_KEY
+      pelo prefixo da aplicação (ex.: "campo-theme").
+
+   Escuro é o padrão. A preferência do sistema NÃO é seguida: o
+   tema só muda por escolha explícita (igual ao WebGIS).
+   Botão: <button id="theme-toggle" class="topbar-icon-button" aria-pressed="true">
+   ============================================================ */
+
+(() => {
+    const STORAGE_KEY = "app-theme";
+    const BLUR_KEY = "app-sem-blur";
+    const THEME_COLOR = { light: "#e9e5de", dark: "#1c1c1e" }; /* = --color-bg */
+
+    const root = document.documentElement;
+
+    const read = (key) => {
+        try { return localStorage.getItem(key); } catch (error) { return null; }
+    };
+
+    const write = (key, value) => {
+        try { localStorage.setItem(key, value); } catch (error) { /* modo privado */ }
+    };
+
+    const apply = (theme) => {
+        root.setAttribute("data-theme", theme);
+
+        const meta = document.getElementById("meta-theme-color");
+        if (meta) meta.setAttribute("content", THEME_COLOR[theme] || THEME_COLOR.dark);
+
+        const toggle = document.getElementById("theme-toggle");
+        if (toggle) {
+            const isDark = theme === "dark";
+            toggle.setAttribute("aria-pressed", String(isDark));
+            toggle.setAttribute("aria-label", isDark ? "Ativar modo claro" : "Ativar modo escuro");
+        }
+
+        document.querySelectorAll("[data-theme-option]").forEach((button) => {
+            button.setAttribute("aria-checked", String(button.dataset.themeOption === theme));
+        });
+    };
+
+    const setTheme = (theme) => {
+        apply(theme);
+        write(STORAGE_KEY, theme);
+    };
+
+    /* Reduzir transparência: vidro quase sólido, sem backdrop-filter. */
+    const setNoBlur = (on) => {
+        root.classList.toggle("sem-blur", on);
+        write(BLUR_KEY, on ? "1" : "0");
+    };
+
+    apply(root.getAttribute("data-theme") === "light" ? "light" : "dark");
+    root.classList.toggle("sem-blur", read(BLUR_KEY) === "1");
+
+    document.getElementById("theme-toggle")?.addEventListener("click", () => {
+        setTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+
+    document.querySelectorAll("[data-theme-option]").forEach((button) => {
+        button.addEventListener("click", () => setTheme(button.dataset.themeOption));
+    });
+
+    window.appTheme = { setTheme, setNoBlur };
+})();
+
+(() => {
+    const SWATCHES = [
+        ["--color-bg", "Fundo da aplicação"],
+        ["--color-canvas", "Área de trabalho"],
+        ["--glass-bg-solid", "Barras, menus"],
+        ["--color-surface-solid", "Botões, campos"],
+        ["--text", "Texto"],
+        ["--text-muted", "Secundário"],
+        ["--text-subtle", "Rótulos"],
+        ["--accent", "Ação principal"],
+        ["--accent-soft", "Item ativo"],
+        ["--accent-text", "Acento como texto"],
+        ["--danger", "Erro"],
+        ["--warning", "Atenção"],
+        ["--info", "Informação"],
+        ["--logo-green", "Marca"],
+        ["--logo-red", "Marca"]
+    ];
+    const box = document.getElementById("swatches");
+    SWATCHES.forEach(([name, use]) => {
+        const el = document.createElement("div");
+        el.className = "swatch";
+        el.innerHTML = `<div class="swatch-chip" style="background:var(${name})"></div><span class="swatch-name">${name}</span><span class="swatch-use">${use}</span>`;
+        box.appendChild(el);
+    });
+
+    const icons = document.getElementById("icons");
+    document.querySelectorAll("symbol[id^='ic-']").forEach((symbol) => {
+        const el = document.createElement("div");
+        el.className = "row";
+        el.innerHTML = `<svg class="icon" style="width:28px;height:28px;color:var(--text)" aria-hidden="true"><use href="#${symbol.id}"/></svg><span class="swatch-name">${symbol.id}</span>`;
+        icons.appendChild(el);
+    });
+
+    const toolbar = document.getElementById("demo-toolbar");
+    document.getElementById("toolbar-expand").addEventListener("click", () => toolbar.classList.toggle("is-expanded"));
+
+    document.getElementById("sw-blur").addEventListener("change", (event) => window.appTheme.setNoBlur(event.target.checked));
+
+    /* Ícone do botão de tema acompanha o estado. */
+    const syncThemeIcon = () => {
+        const dark = document.documentElement.getAttribute("data-theme") !== "light";
+        document.querySelector("#theme-toggle use").setAttribute("href", dark ? "#ic-tema-claro" : "#ic-tema-escuro");
+    };
+    new MutationObserver(syncThemeIcon).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    syncThemeIcon();
+})();
+</script>
+</body>
+</html>

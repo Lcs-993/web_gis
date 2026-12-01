@@ -1,0 +1,218 @@
+/* ============================================================
+   BAMBUÍ GEO — TOKENS DE DESIGN
+   Extraídos do WebGIS (css/style.css, seção 0) para servir de
+   base às outras aplicações. Copie este arquivo como está e
+   carregue-o ANTES de components.css e do CSS da aplicação.
+
+   Tema escuro é o padrão (:root). O claro vem em
+   [data-theme="light"] no <html>. Ver README.md › Tema.
+
+   Material: vidro fosco (superfícies translúcidas com desfoque).
+   Para trocar o acento de uma aplicação, mude só as quatro
+   variáveis --accent, --accent-soft, --accent-text e
+   --accent-contrast, nos dois temas.
+   ============================================================ */
+
+/* ---------- Tema escuro (padrão) ---------- */
+
+:root {
+    color-scheme: dark;
+
+    /* Tipografia: fonte do sistema (San Francisco / Segoe UI). */
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --fs-2xs: 10px;   /* atribuição, selos mínimos */
+    --fs-xs: 11px;    /* rótulos em versalete, kicker, badge */
+    --fs-sm: 12px;    /* botões, tabelas, legenda, dica */
+    --fs-md: 13px;    /* corpo dos painéis, menus, campos */
+    --fs-lg: 15px;    /* título de painel, itens da barra */
+    --fs-xl: 17px;    /* título de janela central */
+    --fs-brand: 21px; /* nome da marca na barra */
+    --fw-regular: 400;
+    --fw-medium: 500;
+    --fw-semibold: 600;
+    --fw-bold: 700;
+    --fw-heavy: 800;
+    --tracking-tight: -0.2px; /* títulos */
+    --tracking-label: 0.04em; /* rótulos em maiúsculas */
+
+    /* Espaçamento (múltiplos de 2/4 px, como no WebGIS). */
+    --space-1: 2px;
+    --space-2: 4px;
+    --space-3: 6px;
+    --space-4: 8px;
+    --space-5: 10px;
+    --space-6: 12px;
+    --space-7: 14px;
+    --space-8: 16px;
+    --space-10: 20px;
+    --space-12: 24px;
+
+    /* Superfícies de vidro */
+    --glass-bg: rgba(30, 30, 33, 0.66);          /* painéis sobre o mapa/conteúdo */
+    --glass-bg-strong: rgba(255, 255, 255, 0.07); /* cartão dentro de painel */
+    --glass-bg-solid: rgba(36, 36, 40, 0.92);    /* menus, pop-ups, diálogos, barras */
+    --glass-bg-fallback: rgba(30, 30, 33, 0.94); /* sem backdrop-filter */
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --glass-blur: blur(22px) saturate(160%);
+
+    /* Fundo da aplicação e superfícies sólidas */
+    --color-bg: #1c1c1e;
+    --color-surface-solid: rgba(48, 48, 50, 0.86); /* botões, campos */
+    --color-surface-opaque: #2c2c2e;
+    --color-canvas: #232326; /* área de conteúdo principal (mapa, área de trabalho) */
+
+    /* Texto */
+    --text: #f5f5f7;
+    --text-muted: #a8a8ae;
+    --text-subtle: #8e8e93;
+    --text-label: #d1d1d6;
+    --text-disabled: #6c6c72;
+    --text-field-label: #9acd83; /* nome de campo em fichas/pop-ups */
+    --text-action: #64b0ff;      /* links e ações em texto */
+
+    /* Marca Bambuí (fixas nos dois temas) */
+    --logo-green: #5bb54f;
+    --logo-red: #e8333c;
+    --brand-green: #5cb83f;
+
+    /* Acento: verde Bambuí, texto escuro por cima (~8:1). */
+    --accent: #5cb83f;
+    --accent-contrast: #0f1f0a;
+    --accent-soft: rgba(92, 184, 63, 0.20);
+    --accent-text: #7fd063;
+
+    /* Estados semânticos */
+    --success: var(--brand-green);
+    --danger: #e53935;
+    --danger-contrast: #1f0000;
+    --danger-text: #ff6f6b;
+    --warning: #f5a524;
+    --info: #4ea8ff;
+
+    /* Linhas e preenchimentos de interação */
+    --border-hairline: var(--glass-border);
+    --border-bar: var(--glass-border);
+    --hover-bg: rgba(255, 255, 255, 0.06);
+    --active-bg: rgba(255, 255, 255, 0.10);
+    --fill-segment: rgba(118, 118, 128, 0.24);
+    --fill-segment-hover: rgba(118, 118, 128, 0.34);
+    --segment-selected: #636366;
+    --scrim: rgba(0, 0, 0, 0.38);
+
+    /* Raios */
+    --radius-xs: 5px;  /* linha de menu */
+    --radius-sm: 8px;  /* botões, campos, menus */
+    --radius-md: 14px; /* cartões, popovers */
+    --radius-lg: 20px; /* painéis/janelas */
+    --radius-pill: 999px;
+
+    /* Sombras (elevação) */
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.30);
+    --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25);
+    --shadow-dialog: 0 30px 80px rgba(0, 0, 0, 0.45), 0 8px 24px rgba(0, 0, 0, 0.2);
+    --shadow-segment: 0 3px 8px rgba(0, 0, 0, 0.24), 0 3px 1px rgba(0, 0, 0, 0.08);
+
+    /* Ícones bicolores do sprite */
+    --icon-fill: color-mix(in srgb, currentColor 18%, transparent);
+    --icon-bg: #232326;
+
+    /* Movimento */
+    --ease: cubic-bezier(0.25, 0.8, 0.25, 1);
+    --ease-pop: cubic-bezier(0.2, 0.9, 0.3, 1.15);
+    --dur-fast: 150ms;
+    --dur: 250ms;
+
+    /* Estrutura */
+    --topbar-h: 48px;
+    --toolbar-w: 48px;
+    --toolbar-w-expanded: 240px;
+    --sidebar-w: 320px;
+    --footer-h: 26px;
+    --gutter: 16px;
+
+    /* Gráficos: paleta categórica terrosa, segura para daltonismo. */
+    --chart-single: #cc6a44;
+    --chart-1: #cc6a44;
+    --chart-2: #d9ae4b;
+    --chart-3: #6c9d76;
+    --chart-4: #5a8ab6;
+    --chart-5: #bd86a5;
+    --chart-muted: #6b665f;
+    --chart-on: #000000;
+    --chart-on-muted: #ffffff;
+}
+
+/* ---------- Tema claro ("papel": creme quente, sem clarão) ---------- */
+
+[data-theme="light"] {
+    color-scheme: light;
+
+    --glass-bg: rgba(247, 244, 238, 0.84);
+    --glass-bg-strong: rgba(255, 253, 249, 0.55);
+    --glass-bg-solid: rgba(245, 242, 236, 0.95);
+    --glass-bg-fallback: rgba(243, 240, 234, 0.96);
+    --glass-border: rgba(255, 252, 245, 0.45);
+
+    --color-bg: #e9e5de;
+    --color-surface-solid: rgba(251, 249, 245, 0.86);
+    --color-surface-opaque: #f1ede6;
+    --color-canvas: #d6d3c8;
+
+    --text: #2a2622;
+    --text-muted: #5d574f;
+    --text-subtle: #655f56;
+    --text-label: #3d3832;
+    --text-disabled: #a8a196;
+    --text-field-label: var(--accent-text);
+    --text-action: #1d5f99;
+
+    /* Verde escurecido: texto branco por cima (5,2:1). */
+    --brand-green: var(--accent);
+    --accent: #3b7a2c;
+    --accent-contrast: #ffffff;
+    --accent-soft: rgba(59, 122, 44, 0.13);
+    --accent-text: #356a26;
+
+    --danger-text: #b3261e;
+
+    /* No claro, o filete branco some contra o vidro: usa-se cinza quente. */
+    --border-hairline: rgba(60, 45, 30, 0.10);
+    --border-bar: rgba(60, 45, 30, 0.12);
+    --hover-bg: rgba(60, 45, 30, 0.05);
+    --active-bg: rgba(60, 45, 30, 0.08);
+    --fill-segment: rgba(120, 108, 92, 0.14);
+    --fill-segment-hover: rgba(120, 108, 92, 0.22);
+    --segment-selected: #fbf9f5;
+
+    --shadow-sm: 0 2px 8px rgba(60, 45, 30, 0.09);
+    --shadow-lg: 0 18px 48px rgba(60, 45, 30, 0.14), 0 2px 8px rgba(60, 45, 30, 0.07);
+    --shadow-segment: 0 3px 8px rgba(60, 45, 30, 0.12), 0 3px 1px rgba(60, 45, 30, 0.04);
+
+    --icon-bg: #efebe4;
+
+    --chart-single: #c0603c;
+    --chart-1: #c0603c;
+    --chart-2: #ecc25a;
+    --chart-3: #5e8f68;
+    --chart-4: #4a7aa6;
+    --chart-5: #b67f9e;
+    --chart-muted: #a8a29a;
+    --chart-on: #000000;
+    --chart-on-muted: #000000;
+}
+
+/* ---------- Sem desfoque (navegador sem suporte ou .sem-blur) ---------- */
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :root,
+    :root[data-theme="light"] {
+        --glass-blur: none;
+        --glass-bg: var(--glass-bg-fallback);
+    }
+}
+
+:root.sem-blur,
+:root.sem-blur[data-theme="light"] {
+    --glass-blur: none;
+    --glass-bg: var(--glass-bg-fallback);
+}
