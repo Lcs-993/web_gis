@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Design system Bambuí Geo</title>
+<meta name="theme-color" id="meta-theme-color" content="#1c1c1e">
+<script>(function(){var t="dark";try{if(localStorage.getItem("app-theme")==="light"){t="light";}}catch(e){}document.documentElement.setAttribute("data-theme",t);})();</script>
+<style>
+/*@@TOKENS@@*/
+/*@@COMPONENTS@@*/
+
+/* ---------- Só desta página de referência ---------- */
+html, body { height: auto; }
+body { overflow-x: hidden; }
+
+.doc {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding-block: var(--space-12) 64px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: grid;
+    gap: 40px;
+}
+
+.doc-head { display: grid; gap: var(--space-4); }
+.doc-head p { max-width: 68ch; color: var(--text-muted); font-size: var(--fs-lg); line-height: 1.45; }
+.doc-head .brand-name { font-size: 28px; }
+
+.doc-section { display: grid; gap: var(--space-8); min-width: 0; }
+.doc-section > h2 {
+    color: var(--text);
+    font-size: var(--fs-xl);
+    font-weight: var(--fw-semibold);
+    letter-spacing: var(--tracking-tight);
+}
+.doc-section > p { max-width: 68ch; color: var(--text-muted); line-height: 1.45; }
+.doc-code {
+    font-family: ui-monospace, "SF Mono", Consolas, monospace;
+    font-size: var(--fs-sm);
+    color: var(--text-field-label);
+}
+
+/* Moldura com a aplicação de exemplo */
+.shell {
+    height: 560px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    box-shadow: var(--shadow-lg);
+}
+.shell-main { flex: 1; min-height: 0; display: flex; }
+.shell-canvas {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 70% 30%, color-mix(in srgb, var(--chart-3) 45%, transparent), transparent 55%),
+        radial-gradient(ellipse at 30% 80%, color-mix(in srgb, var(--chart-2) 35%, transparent), transparent 50%),
+        repeating-linear-gradient(35deg, transparent 0 38px, color-mix(in srgb, var(--text) 6%, transparent) 38px 39px),
+        var(--color-canvas);
+}
+.shell-canvas .side-panel { position: absolute; top: 8px; left: 8px; max-height: calc(100% - 16px); }
+.shell-canvas .search-pill { position: absolute; top: 8px; right: 8px; width: 260px; }
+.shell .toolbar { height: 100%; }
+
+.grid { display: grid; gap: var(--space-8); grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+.stack { display: grid; gap: var(--space-6); }
+
+.swatches { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.swatch { display: grid; gap: var(--space-2); }
+.swatch-chip { height: 56px; border-radius: var(--radius-sm); border: 1px solid var(--border-hairline); }
+.swatch-name { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: var(--fs-xs); color: var(--text); }
+.swatch-use { font-size: var(--fs-xs); color: var(--text-muted); }
+
+.type-row { display: grid; grid-template-columns: 110px 1fr; align-items: baseline; gap: var(--space-6); padding: var(--space-4) 0; }
+.type-row + .type-row { border-top: 0.5px solid var(--border-hairline); }
+.type-row .doc-code { color: var(--text-muted); }
+
+.radius-demo { width: 72px; height: 48px; background: var(--glass-bg-strong); border: 1px solid var(--accent-text); }
+.shadow-demo { width: 120px; height: 64px; border-radius: var(--radius-md); background: var(--color-surface-opaque); }
+.chart-bar { height: 28px; border-radius: 4px; color: var(--chart-on); font-size: var(--fs-xs); font-weight: 600; display: flex; align-items: center; padding: 0 8px; font-variant-numeric: tabular-nums; }
+
+.panel-static { position: static !important; }
+
+@media (max-width: 720px) {
+    .shell .toolbar { display: none; }
+    .shell-canvas .search-pill { display: none; }
+    .shell .nav-menu-trigger { display: none; }
+    .type-row { grid-template-columns: 1fr; gap: var(--space-1); }
+}
+</style>
+</head>
+<body>
+<!--@@ICONS@@-->
+
+<main class="doc">
+
+    <header class="doc-head">
+        <span class="brand-name">Bambuí<span class="brand-accent">Geo</span></span>
+        <p>Design system extraído do WebGIS para as outras aplicações. Vidro fosco sobre o conteúdo, tipografia do sistema, verde Bambuí como acento. Escuro por padrão; use o botão de tema na barra abaixo para ver o claro.</p>
+    </header>
+
+    <!-- ===== Aplicação de exemplo ===== -->
+    <section class="doc-section" aria-labelledby="s-shell">
+        <h2 id="s-shell">Estrutura da aplicação</h2>
+        <p>Barra superior de 48 px, barra de ferramentas lateral de 48 px (240 px expandida), painel de vidro de 320 px flutuando sobre a área de trabalho.</p>
+
+        <div class="shell">
+            <div class="topbar">
+                <div class="topbar-start">
+                    <div class="brand">
+                        <span class="brand-name">Web<span class="brand-accent">GIS</span></span>
+                    </div>
+                    <button type="button" class="nav-menu-trigger" aria-expanded="true">Análise</button>
+                    <button type="button" class="nav-menu-trigger" aria-expanded="false">Safra</button>
+                    <button type="button" class="nav-menu-trigger" aria-expanded="false">Relatórios</button>
+                </div>
+                <div class="topbar-actions">
+                    <button type="button" class="topbar-icon-button" aria-label="Notificações"><svg class="icon" aria-hidden="true"><use href="#ic-notificacoes"/></svg></button>
+                    <button type="button" id="theme-toggle" class="topbar-icon-button" aria-pressed="true" aria-label="Ativar modo claro">
+                        <svg class="icon" aria-hidden="true"><use href="#ic-tema-claro"/></svg>
+                    </button>
+                    <button type="button" class="topbar-primary-button" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#ic-apresentar"/></svg>Apresentar</button>
+                </div>
+            </div>
+            <div class="shell-main">
+                <nav class="toolbar" id="demo-toolbar" aria-label="Ferramentas">
+                    <div class="toolbar-group">
+                        <span class="toolbar-group-title">Mapa</span>
+                        <button type="button" class="toolbar-item" aria-pressed="true" aria-label="Camadas"><svg class="icon" aria-hidden="true"><use href="#ic-camadas-ui"/></svg><span class="toolbar-label">Camadas</span></button>
+                        <button type="button" class="toolbar-item" aria-label="Mapa base"><svg class="icon" aria-hidden="true"><use href="#ic-mapa-base-ui"/></svg><span class="toolbar-label">Mapa base</span></button>
+                        <button type="button" class="toolbar-item" aria-label="Legenda"><svg class="icon" aria-hidden="true"><use href="#ic-legenda"/></svg><span class="toolbar-label">Legenda</span></button>
+                    </div>
+                    <div class="toolbar-group">
+                        <span class="toolbar-group-title">Dados</span>
+                        <button type="button" class="toolbar-item" aria-label="Tabela"><svg class="icon" aria-hidden="true"><use href="#ic-tabela"/></svg><span class="toolbar-label">Tabela</span></button>
+                        <button type="button" class="toolbar-item" aria-label="Filtro"><svg class="icon" aria-hidden="true"><use href="#ic-filtro"/></svg><span class="toolbar-label">Filtro</span></button>
+                        <button type="button" class="toolbar-item" disabled aria-label="Análise (em breve)"><svg class="icon" aria-hidden="true"><use href="#ic-analise"/></svg><span class="toolbar-label">Análise</span></button>
+                    </div>
+                    <div class="toolbar-group">
+                        <button type="button" class="toolbar-item" id="toolbar-expand" aria-label="Expandir barra"><svg class="icon" aria-hidden="true"><use href="#ic-expandir-painel"/></svg><span class="toolbar-label">Recolher</span></button>
+                    </div>
+                </nav>
+                <div class="shell-canvas">
+                    <section class="side-panel" aria-label="Camadas">
+                        <div class="side-panel-header">
+                            <svg class="icon side-panel-icon" aria-hidden="true"><use href="#ic-camadas-ui"/></svg>
+                            <div class="side-panel-heading">
+                                <div class="side-panel-kicker">Safra 2026/27</div>
+                                <div class="side-panel-title">Camadas</div>
+                            </div>
+                            <button type="button" class="side-panel-close" aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#ic-fechar"/></svg></button>
+                        </div>
+                        <div class="side-panel-body">
+                            <div class="card">
+                                <div class="card-header">
+                                    <div>
+                                        <div class="card-title">Talhões</div>
+                                        <div class="card-subtitle">1.284 feições · polígonos</div>
+                                    </div>
+                                    <div class="card-actions"><span class="badge">3</span></div>
+                                </div>
+                                <div class="settings-row">
+                                    <div class="settings-text"><span class="settings-label">Visível</span></div>
+                                    <input type="checkbox" class="switch" role="switch" id="sw-talhoes" checked aria-label="Talhões visível">
+                                </div>
+                                <div class="settings-row">
+                                    <div class="settings-text"><span class="settings-label">Rótulos</span><span class="settings-hint">Nome do talhão no centro</span></div>
+                                    <input type="checkbox" class="switch" role="switch" id="sw-rotulos" aria-label="Rótulos">
+                                </div>
+                            </div>
+                            <div class="card">
+                                <dl class="kv">
+                                    <div><dt>Variedade</dt><dd>RB867515</dd></div>
+                                    <div><dt>Área</dt><dd>42,7 ha</dd></div>
+                                    <div><dt>Corte</dt><dd>3º</dd></div>
+                                    <div><dt>TCH estimado</dt><dd>86,4</dd></div>
+                                </dl>
+                            </div>
+                        </div>
+                    </section>
+                    <label class="search-pill">
+                        <svg class="icon" aria-hidden="true"><use href="#ic-busca"/></svg>
+                        <input type="search" id="demo-search" placeholder="Buscar talhão, fazenda…" aria-label="Buscar">
+                        <kbd>Ctrl K</kbd>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== Cores ===== -->
+    <section class="doc-section" aria-labelledby="s-cores">
+        <h2 id="s-cores">Cores</h2>
+        <p>As amostras leem as variáveis ao vivo: troque o tema e elas mudam. Use <span class="doc-code">--accent</span> como fundo e <span class="doc-code">--accent-text</span> como texto.</p>
+        <div class="swatches" id="swatches"></div>
+        <div class="stack">
+            <div class="field-label">Paleta de gráficos (ordem fixa)</div>
+            <div class="stack" style="gap: var(--space-2)">
+                <div class="chart-bar" style="width:92%;background:var(--chart-1)">RB867515 · 38%</div>
+                <div class="chart-bar" style="width:70%;background:var(--chart-2)">CTC4 · 24%</div>
+                <div class="chart-bar" style="width:52%;background:var(--chart-3)">RB966928 · 17%</div>
+                <div class="chart-bar" style="width:38%;background:var(--chart-4)">SP81-3250 · 11%</div>
+                <div class="chart-bar" style="width:24%;background:var(--chart-5)">IACSP95-5000 · 6%</div>
+                <div class="chart-bar" style="width:16%;background:var(--chart-muted);color:var(--chart-on-muted)">Outros · 4%</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== Tipografia ===== -->
+    <section class="doc-section" aria-labelledby="s-tipo">
+        <h2 id="s-tipo">Tipografia</h2>
+        <p>Fonte do sistema, escala densa de ferramenta de trabalho. Corpo de 13 px.</p>
+        <div>
+            <div class="type-row"><span class="doc-code">--fs-xl 17/600</span><span style="font-size:var(--fs-xl);font-weight:600;letter-spacing:var(--tracking-tight)">Propriedades da camada</span></div>
+            <div class="type-row"><span class="doc-code">--fs-lg 15/600</span><span style="font-size:var(--fs-lg);font-weight:600;letter-spacing:var(--tracking-tight)">Camadas</span></div>
+            <div class="type-row"><span class="doc-code">--fs-md 13/400</span><span style="font-size:var(--fs-md)">Talhões da fazenda Santa Helena com colheita prevista para junho.</span></div>
+            <div class="type-row"><span class="doc-code">--fs-sm 12/500</span><span style="font-size:var(--fs-sm);font-weight:500;color:var(--text-label)">Exportar KML</span></div>
+            <div class="type-row"><span class="doc-code">--fs-xs 11/600</span><span class="field-label">Variedade</span></div>
+            <div class="type-row"><span class="doc-code">--fs-2xs 10</span><span style="font-size:var(--fs-2xs);color:var(--text-muted)">© OpenStreetMap · Esri</span></div>
+        </div>
+    </section>
+
+    <!-- ===== Raios e sombras ===== -->
+    <section class="doc-section" aria-labelledby="s-forma">
+        <h2 id="s-forma">Raios e elevação</h2>
+        <div class="row" style="gap: var(--space-10)">
+            <div class="stack" style="gap:4px"><div class="radius-demo" style="border-radius:var(--radius-xs)"></div><span class="doc-code">xs 5</span></div>
+            <div class="stack" style="gap:4px"><div class="radius-demo" style="border-radius:var(--radius-sm)"></div><span class="doc-code">sm 8</span></div>
+            <div class="stack" style="gap:4px"><div class="radius-demo" style="border-radius:var(--radius-md)"></div><span class="doc-code">md 14</span></div>
+            <div class="stack" style="gap:4px"><div class="radius-demo" style="border-radius:var(--radius-lg)"></div><span class="doc-code">lg 20</span></div>
+            <div class="stack" style="gap:4px"><div class="radius-demo" style="border-radius:var(--radius-pill)"></div><span class="doc-code">pill</span></div>
+        </div>
+        <div class="row" style="gap: var(--space-12)">
+            <div class="stack" style="gap:6px"><div class="shadow-demo" style="box-shadow:var(--shadow-sm)"></div><span class="doc-code">--shadow-sm</span></div>
+            <div class="stack" style="gap:6px"><div class="shadow-demo" style="box-shadow:var(--shadow-lg)"></div><span class="doc-code">--shadow-lg</span></div>
+            <div class="stack" style="gap:6px"><div class="shadow-demo" style="box-shadow:var(--shadow-dialog)"></div><span class="doc-code">--shadow-dialog</span></div>
+        </div>
+    </section>
+
+    <!-- ===== Componentes ===== -->
+    <section class="doc-section" aria-labelledby="s-comp">
+        <h2 id="s-comp">Componentes</h2>
+        <div class="grid">
+
+            <div class="card">
+                <div class="field-label">Botões</div>
+                <div class="row">
+                    <button type="button" class="button button-primary">Aplicar</button>
+                    <button type="button" class="button">Cancelar</button>
+                    <button type="button" class="button button-ghost">Limpar</button>
+                </div>
+                <div class="row">
+                    <button type="button" class="button button-danger">Excluir camada</button>
+                    <button type="button" class="button" disabled>Desabilitado</button>
+                </div>
+                <div class="row">
+                    <button type="button" class="icon-button" aria-label="Editar"><svg class="icon" aria-hidden="true"><use href="#ic-editar"/></svg></button>
+                    <button type="button" class="icon-button" aria-label="Copiar"><svg class="icon" aria-hidden="true"><use href="#ic-copiar"/></svg></button>
+                    <button type="button" class="icon-button" aria-label="Exportar"><svg class="icon" aria-hidden="true"><use href="#ic-exportar"/></svg></button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="field-label">Campos</div>
+                <div class="field">
+                    <label class="field-label" for="f-fazenda">Fazenda</label>
+                    <select id="f-fazenda"><option>Santa Helena</option><option>Boa Vista</option></select>
+                </div>
+                <div class="field">
+                    <label class="field-label" for="f-area">Área mínima (ha)</label>
+                    <input id="f-area" type="number" value="10">
+                    <span class="field-hint">Talhões menores ficam fora do resumo.</span>
+                </div>
+                <div class="field has-error">
+                    <label class="field-label" for="f-safra">Safra</label>
+                    <input id="f-safra" type="text" value="2026-27">
+                    <span class="field-error">Use o formato 2026/27.</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="field-label">Abas, segmentado, interruptor</div>
+                <div class="tabs" role="tablist">
+                    <button type="button" class="tab" role="tab" aria-selected="true">Resumo</button>
+                    <button type="button" class="tab" role="tab" aria-selected="false">Tabela</button>
+                    <button type="button" class="tab" role="tab" aria-selected="false">Gráficos</button>
+                </div>
+                <div class="tabs segmented" role="radiogroup" aria-label="Tema">
+                    <button type="button" class="tab" role="radio" data-theme-option="dark" aria-checked="true">Escuro</button>
+                    <button type="button" class="tab" role="radio" data-theme-option="light" aria-checked="false">Claro</button>
+                </div>
+                <div class="settings-row">
+                    <div class="settings-text"><span class="settings-label">Reduzir transparência</span><span class="settings-hint">Vidro sólido, sem desfoque. Mais leve em máquinas fracas.</span></div>
+                    <input type="checkbox" class="switch" role="switch" id="sw-blur" aria-label="Reduzir transparência">
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="field-label">Menu</div>
+                <div class="menu" role="menu" style="animation:none;min-width:0">
+                    <div class="menu-heading">Camada</div>
+                    <button type="button" class="menu-item" role="menuitem"><span></span><svg class="icon" style="width:16px;height:16px" aria-hidden="true"><use href="#ic-propriedades"/></svg><span class="menu-label">Propriedades</span><kbd class="menu-shortcut" style="border:0;background:none">Ctrl P</kbd></button>
+                    <button type="button" class="menu-item" role="menuitem"><span></span><svg class="icon" style="width:16px;height:16px" aria-hidden="true"><use href="#ic-tabela"/></svg><span class="menu-label">Abrir tabela</span></button>
+                    <div class="menu-separator" role="separator"></div>
+                    <button type="button" class="menu-item is-disabled" role="menuitem" aria-disabled="true"><span></span><span></span><span class="menu-label">Análise espacial</span><span class="pill-soon" style="grid-column:4">Em breve</span></button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="field-label">Selos e atalhos</div>
+                <div class="row">
+                    <span class="badge">12</span>
+                    <span class="badge badge-danger">!</span>
+                    <span class="pill-soon">Em breve</span>
+                    <kbd>Ctrl</kbd><kbd>K</kbd>
+                </div>
+                <div class="row">
+                    <span class="tooltip">Mapa base</span>
+                </div>
+                <div class="popover-card">
+                    <svg class="icon" style="color:var(--accent-text)" aria-hidden="true"><use href="#ic-informacao"/></svg>
+                    <div class="settings-text"><span class="settings-label">Assistente de IA</span><span class="settings-hint">Disponível na próxima versão.</span></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="field-label">Carregando, vazio, erro</div>
+                <div class="skeleton-block">
+                    <span class="skeleton skeleton-line" style="width:70%"></span>
+                    <span class="skeleton skeleton-line" style="width:90%"></span>
+                    <span class="skeleton skeleton-line" style="width:45%"></span>
+                </div>
+                <div class="empty-state">Nenhuma feição corresponde ao filtro.</div>
+                <div class="error-state"><strong>Não foi possível carregar a camada.</strong><span>Verifique a conexão e tente de novo.</span></div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ===== Janela central ===== -->
+    <section class="doc-section" aria-labelledby="s-janela">
+        <h2 id="s-janela">Janela central</h2>
+        <p>Configurações, Sobre e Propriedades abrem no meio da tela sobre um fundo escurecido (<span class="doc-code">.window-scrim</span>).</p>
+        <section class="side-panel side-panel-center panel-static" aria-label="Configurações" style="width:100%;max-width:600px">
+            <div class="side-panel-header">
+                <svg class="icon side-panel-icon" aria-hidden="true"><use href="#ic-configuracoes"/></svg>
+                <div class="side-panel-heading"><div class="side-panel-title">Configurações</div></div>
+                <button type="button" class="side-panel-close" aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#ic-fechar"/></svg></button>
+            </div>
+            <div class="side-panel-body">
+                <div class="settings-row">
+                    <div class="settings-text"><span class="settings-label">Unidade de área</span><span class="settings-hint">Usada em tabelas, resumos e cartões.</span></div>
+                    <div class="tabs segmented" role="radiogroup" aria-label="Unidade de área">
+                        <button type="button" class="tab" role="radio" aria-checked="true">ha</button>
+                        <button type="button" class="tab" role="radio" aria-checked="false">alq</button>
+                    </div>
+                </div>
+                <div class="settings-row">
+                    <div class="settings-text"><span class="settings-label">Abrir com a última vista</span></div>
+                    <input type="checkbox" class="switch" role="switch" id="sw-vista" checked aria-label="Abrir com a última vista">
+                </div>
+                <div class="row" style="justify-content:flex-end">
+                    <button type="button" class="button">Cancelar</button>
+                    <button type="button" class="button button-primary">Salvar</button>
+                </div>
+            </div>
+        </section>
+    </section>
+
+    <section class="doc-section" aria-labelledby="s-icones">
+        <h2 id="s-icones">Ícones</h2>
+        <p>Sprite <span class="doc-code">icons.svg</span>, traço em <span class="doc-code">currentColor</span>. Uso: <span class="doc-code">&lt;svg class="icon"&gt;&lt;use href="#ic-camadas"/&gt;&lt;/svg&gt;</span></p>
+        <div class="swatches" id="icons" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))"></div>
+    </section>
+</main>
+
+<script>
+/*@@THEMEJS@@*/
+(() => {
+    const SWATCHES = [
+        ["--color-bg", "Fundo da aplicação"],
+        ["--color-canvas", "Área de trabalho"],
+        ["--glass-bg-solid", "Barras, menus"],
+        ["--color-surface-solid", "Botões, campos"],
+        ["--text", "Texto"],
+        ["--text-muted", "Secundário"],
+        ["--text-subtle", "Rótulos"],
+        ["--accent", "Ação principal"],
+        ["--accent-soft", "Item ativo"],
+        ["--accent-text", "Acento como texto"],
+        ["--danger", "Erro"],
+        ["--warning", "Atenção"],
+        ["--info", "Informação"],
+        ["--logo-green", "Marca"],
+        ["--logo-red", "Marca"]
+    ];
+    const box = document.getElementById("swatches");
+    SWATCHES.forEach(([name, use]) => {
+        const el = document.createElement("div");
+        el.className = "swatch";
+        el.innerHTML = `<div class="swatch-chip" style="background:var(${name})"></div><span class="swatch-name">${name}</span><span class="swatch-use">${use}</span>`;
+        box.appendChild(el);
+    });
+
+    const icons = document.getElementById("icons");
+    document.querySelectorAll("symbol[id^='ic-']").forEach((symbol) => {
+        const el = document.createElement("div");
+        el.className = "row";
+        el.innerHTML = `<svg class="icon" style="width:28px;height:28px;color:var(--text)" aria-hidden="true"><use href="#${symbol.id}"/></svg><span class="swatch-name">${symbol.id}</span>`;
+        icons.appendChild(el);
+    });
+
+    const toolbar = document.getElementById("demo-toolbar");
+    document.getElementById("toolbar-expand").addEventListener("click", () => toolbar.classList.toggle("is-expanded"));
+
+    document.getElementById("sw-blur").addEventListener("change", (event) => window.appTheme.setNoBlur(event.target.checked));
+
+    /* Ícone do botão de tema acompanha o estado. */
+    const syncThemeIcon = () => {
+        const dark = document.documentElement.getAttribute("data-theme") !== "light";
+        document.querySelector("#theme-toggle use").setAttribute("href", dark ? "#ic-tema-claro" : "#ic-tema-escuro");
+    };
+    new MutationObserver(syncThemeIcon).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    syncThemeIcon();
+})();
+</script>
+</body>
+</html>
