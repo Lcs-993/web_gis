@@ -15,7 +15,7 @@
    - Mapa-base (Esri) não é guardado.
    ============================================================ */
 
-const VERSION = "v5";
+const VERSION = "v7";
 const CACHE = `webgis-mobile-${VERSION}`;
 const REMOTE_CACHE = `webgis-mobile-campo-${VERSION}`;
 const REMOTE_TIMEOUT_MS = 8000;

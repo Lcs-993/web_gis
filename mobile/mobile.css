@@ -477,14 +477,19 @@ main,
 
 /* ---------- Barra inferior ---------- */
 
+/*
+   Quatro ferramentas, cada uma ocupando a largura toda da sua coluna (alvo
+   grande para usar com luva ou em movimento). A ferramenta aberta ganha a
+   pílula verde atrás do ícone e o rótulo em negrito.
+*/
 .bottom-nav {
     position: fixed;
     z-index: 500;
     inset: auto 0 0;
     min-height: calc(var(--nav-h) + var(--safe-bottom));
-    padding: 4px 4px var(--safe-bottom);
+    padding: 0 6px var(--safe-bottom);
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     border-top: 0.5px solid var(--glass-border);
     background: var(--glass-bg);
     backdrop-filter: var(--glass-blur);
@@ -493,29 +498,73 @@ main,
 
 .nav-action {
     min-width: 0;
-    min-height: 54px;
-    padding: 4px 1px;
+    min-height: var(--nav-h);
+    padding: 6px 2px;
     display: grid;
     justify-items: center;
     align-content: center;
-    gap: 4px;
+    gap: 3px;
     border: 0;
-    border-radius: 12px;
     background: transparent;
     color: var(--text-muted);
-    font-size: 10.5px;
+}
+
+.nav-icon {
+    position: relative;
+    width: 60px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius-pill);
+    transition: background-color 0.18s ease, transform 0.12s ease;
+}
+
+.nav-icon .icon {
+    width: 24px;
+    height: 24px;
+}
+
+.nav-label {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 12px;
     font-weight: 500;
+    letter-spacing: 0.1px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.nav-action .icon {
-    width: 22px;
-    height: 22px;
+.nav-action:active .nav-icon {
+    transform: scale(0.92);
 }
 
-.nav-action:active,
 .nav-action[aria-expanded="true"] {
-    background: var(--accent-soft);
     color: var(--accent-text);
+}
+
+.nav-action[aria-expanded="true"] .nav-icon {
+    background: var(--accent-soft);
+}
+
+.nav-action[aria-expanded="true"] .nav-label {
+    font-weight: 700;
+}
+
+/* Trilha em andamento: ponto vermelho no ícone de Pontos (pulsa enquanto grava). */
+.nav-badge {
+    position: absolute;
+    top: 2px;
+    right: 14px;
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--glass-bg-solid);
+    border-radius: 50%;
+    background: var(--danger);
+    box-sizing: content-box;
+}
+
+.nav-badge.is-live {
+    animation: pulse 1.4s ease-in-out infinite;
 }
 
 /* ---------- Busca ---------- */
@@ -655,14 +704,37 @@ main,
 
 /* ---------- Folhas inferiores ---------- */
 
+/*
+   Cabeçalho, medidas e ações ficam fixos; só o corpo (.sheet-body) rola,
+   para o título e os botões não sumirem ao rolar os atributos.
+*/
 .bottom-sheet {
     right: 6px;
     bottom: calc(var(--nav-h) + var(--safe-bottom) + 6px);
     left: 6px;
     max-height: min(62dvh, 600px);
     padding: 0 16px 14px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: transform 0.2s ease;
+}
+
+.bottom-sheet > * {
+    flex: none;
+}
+
+.bottom-sheet > .sheet-body {
+    min-height: 0;
+    flex: 1 1 auto;
+    margin: 0 -16px -14px;
+    padding: 0 16px 14px;
     overflow: auto;
     overscroll-behavior: contain;
+}
+
+.bottom-sheet.is-dragging {
+    transition: none;
 }
 
 /* Recolhida: só o essencial fica visível e o mapa aparece mais. */
@@ -670,14 +742,50 @@ main,
     display: none;
 }
 
+/* Alça e cabeçalho respondem ao arraste (para cima expande, para baixo recolhe ou fecha). */
+.sheet-handle,
+.sheet-heading {
+    touch-action: none;
+}
+
 .sheet-handle {
     width: 100%;
-    height: 22px;
+    height: 24px;
     margin: 0;
     padding: 0;
     display: block;
     border: 0;
     background: transparent;
+    cursor: grab;
+}
+
+/* "Ver atributos": deixa claro que a folha do talhão tem mais conteúdo. */
+.sheet-more {
+    width: 100%;
+    min-height: 40px;
+    margin: 10px 0 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 0;
+    border-top: 1px solid var(--glass-border);
+    background: transparent;
+    color: var(--accent-text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.sheet-more-chevron {
+    width: 16px;
+    height: 16px;
+    transform: rotate(180deg);
+    transition: transform 0.18s ease;
+}
+
+.sheet-more[aria-expanded="true"] .sheet-more-chevron {
+    transform: none;
 }
 
 .sheet-handle::before {
@@ -981,7 +1089,11 @@ main,
 }
 
 .feature-properties {
-    margin: 12px 0 0;
+    margin: 0;
+}
+
+.feature-properties .property-row:first-child {
+    border-top: 0;
 }
 
 .property-row {
@@ -1239,16 +1351,6 @@ main,
     display: none;
 }
 
-.goto-form {
-    margin-top: 6px;
-}
-
-.goto-row {
-    display: flex;
-    gap: 8px;
-}
-
-.goto-row input,
 .field-label input,
 .field-label textarea {
     width: 100%;
@@ -1267,6 +1369,7 @@ main,
 }
 
 .track-panel {
+    margin-top: 10px;
     padding: 12px;
     display: flex;
     align-items: center;
@@ -1574,9 +1677,31 @@ main,
     border: 0;
 }
 
+/*
+   Tela larga (tablet, celular deitado): a folha encosta à esquerda e o mapa
+   fica livre à direita. visibleMapArea() em mobile.js reconhece esse caso.
+*/
+@media (min-width: 720px) {
+    .bottom-sheet {
+        top: auto;
+        right: auto;
+        width: 380px;
+        max-height: calc(100dvh - var(--topbar-h) - var(--safe-top) - var(--nav-h) - var(--safe-bottom) - 20px);
+    }
+
+    .bottom-nav {
+        padding-right: max(6px, calc((100vw - 560px) / 2));
+        padding-left: max(6px, calc((100vw - 560px) / 2));
+    }
+}
+
 @media (max-width: 360px) {
-    .nav-action {
-        font-size: 9.5px;
+    .nav-label {
+        font-size: 11px;
+    }
+
+    .nav-icon {
+        width: 52px;
     }
 
     .bottom-sheet {
@@ -1601,6 +1726,9 @@ main,
 
 @media (prefers-reduced-motion: reduce) {
     .recording-dot,
+    .nav-badge,
+    .nav-icon,
+    .bottom-sheet,
     .compass-rose,
     .compass-arrow,
     .nav-banner-arrow,

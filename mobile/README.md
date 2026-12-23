@@ -7,7 +7,16 @@ desktop na raiz não é alterada.
 
 ## Ferramentas
 
-Barra inferior: **Camadas · Buscar · Medir · Navegar · Pontos**.
+Barra inferior: **Camadas · Buscar · Medir · Pontos**. A navegação não tem
+aba própria: começa no botão *Navegar* de um talhão, de um ponto salvo ou de
+uma coordenada buscada, e a faixa azul no topo volta a ela.
+
+**Detalhes do talhão**: ao tocar num talhão, a folha abre recolhida (nome,
+área, perímetro, distância e ações) e o mapa não muda de zoom, só desliza se o
+talhão ficar escondido. *Ver atributos* (ou arrastar a folha para cima) mostra
+todos os campos; arrastar para baixo recolhe e, recolhida, fecha. Pela busca,
+o talhão é enquadrado na parte do mapa que a folha não cobre. Em tela larga
+(tablet ou celular deitado), as folhas ficam à esquerda e o mapa à direita.
 
 - **GPS** (botão de localização à direita): toque para ligar e seguir sua
   posição; arrastar o mapa para de seguir; toque de novo para voltar. O painel
@@ -16,27 +25,30 @@ Barra inferior: **Camadas · Buscar · Medir · Navegar · Pontos**.
   coordenadas da sua posição.
 - **Buscar**: por qualquer atributo (talhão, fazenda, variedade, coleta…). Com
   GPS ligado, os resultados vêm do mais próximo para o mais distante, e a busca
-  vazia lista o que está perto de você. Também aceita coordenadas.
+  vazia lista o que está perto de você. Também aceita coordenadas: o resultado
+  abre o ponto, com *Navegar*.
 - **Medir**: distância ou área (ha, m² e perímetro), com comprimento de cada
   trecho no mapa. Os pontos entram por toque no mapa, pela **mira** central,
   pela **posição GPS** ou em modo **Caminhar** (um ponto a cada 5 m andando —
   útil para medir o contorno de um talhão a pé). Dá para copiar o resultado ou
   salvá-lo como trilha.
 - **Navegar**: até uma feição (botão *Navegar até* nos detalhes), um ponto
-  salvo ou uma coordenada digitada. Mostra distância, azimute, tempo estimado e
+  salvo ou uma coordenada buscada. Mostra distância, azimute, tempo estimado e
   uma seta que aponta para o destino em relação à sua frente (bússola do
   aparelho ou direção do movimento). Vibra ao chegar. *Rota por estradas* abre
-  o Google Maps. Na mesma aba, **Trilha GPS** grava o caminho percorrido.
+  o Google Maps.
 - **Pontos**: marque sua posição ou o centro da mira, dê nome e observação, e
-  navegue até eles depois. **Toque e segure no mapa** para ver as coordenadas
+  navegue até eles depois. **Gravar trilha** grava o caminho percorrido; com
+  uma trilha em andamento, o ícone de Pontos ganha um ponto vermelho e o selo
+  "Gravando" no topo abre esta aba. **Toque e segure no mapa** para ver as coordenadas
   de qualquer lugar (decimal, GMS e UTM, local e distância até você).
   Exporte pontos e trilhas em **GPX** (GPS, QGIS, Google Earth) ou
   **GeoJSON** (WebGIS desktop, QGIS).
 - **Camadas**: liga e desliga camadas, estilo de cada uma (símbolo único,
-  categorias ou graduado), mapa-base (Satélite, Ruas, Nenhum) e tema claro
-  (mais legível sob sol forte).
+  categorias ou graduado), mapa-base (Satélite, Ruas, Nenhum), tema claro
+  (mais legível sob sol forte) e *Manter a tela ligada*.
 
-Coordenadas aceitas na busca e em *Ir para coordenada*:
+Coordenadas aceitas na busca:
 
 | Formato | Exemplo |
 | --- | --- |
@@ -68,7 +80,7 @@ ela volta pausada na próxima abertura.
 ## Limitações do navegador
 
 - O GPS só é lido com o app aberto e a tela ligada. A opção *Manter a tela
-  ligada* (Navegar) impede o bloqueio automático enquanto o GPS estiver ativo.
+  ligada* (Camadas) impede o bloqueio automático enquanto o GPS estiver ativo.
 - A bússola depende do sensor do aparelho. No iPhone, o navegador pede
   permissão no primeiro uso. Sem bússola, a seta usa a direção do movimento
   (ande alguns metros) ou o norte do mapa.
