@@ -94,13 +94,6 @@ const LOCAL_LAYERS = [
         style: baseStyle({ color: "#ffffff", fill: false, fillOpacity: 0, strokeColor: "#ffffff", strokeWidth: OUTLINE_STROKE_WIDTH })
     },
     {
-        id: "coletas_demo",
-        name: "Coletas de campo (demonstração)",
-        url: "../geojson/coletas_demo.geojson",
-        visible: true,
-        style: pointStyle({ color: "#f2c14e", mode: "category", field: "Tipo" })
-    },
-    {
         id: "pol_talhoes",
         name: "Talhões",
         supabase: "talhao",
@@ -109,7 +102,7 @@ const LOCAL_LAYERS = [
     }
 ];
 
-/* Com servidor do app de campo configurado, as coletas reais substituem a demonstração. */
+/* Com servidor do app de campo configurado, as camadas dele entram antes dos talhões. */
 function layerCatalog() {
     let server = null;
     try {
@@ -131,7 +124,7 @@ function layerCatalog() {
             field: definition.theme?.field || ""
         })
     }));
-    return { server, layers: LOCAL_LAYERS.flatMap((layer) => (layer.id === "coletas_demo" ? campo : [layer])) };
+    return { server, layers: LOCAL_LAYERS.flatMap((layer) => (layer.id === "pol_talhoes" ? [...campo, layer] : [layer])) };
 }
 
 /* ---------- DOM ---------- */
@@ -162,7 +155,12 @@ const ui = {
     navBannerName: $("#nav-banner-name"),
     recordingChip: $("#recording-chip"),
     recordingChipText: $("#recording-chip-text"),
-    pointsBadge: $("#points-badge"),
+    trackBadge: $("#track-badge"),
+    menuToggle: $("#menu-toggle"),
+    menuToggleIcon: $("#menu-toggle-icon"),
+    menuNetwork: $("#menu-network"),
+    menuBackdrop: $("#menu-backdrop"),
+    clearSearch: $("#clear-search"),
     locate: $("#locate-button"),
     searchInput: $("#search-input"),
     searchResults: $("#search-results"),
@@ -212,14 +210,13 @@ const sheets = {
     style: $("#style-sheet"),
     measure: $("#measure-sheet"),
     navigate: $("#navigate-sheet"),
-    points: $("#points-sheet"),
-    point: $("#point-sheet")
+    point: $("#point-sheet"),
+    menu: $("#menu-drawer")
 };
 const navButtons = {
     layers: $("#layers-toggle"),
-    search: $("#search-toggle"),
     measure: $("#measure-toggle"),
-    points: $("#points-toggle")
+    menu: $("#menu-toggle")
 };
 
 /* ---------- Utilidades ---------- */
@@ -413,8 +410,11 @@ function applyBasemap() {
 
 function updateConnectivity(announce = false) {
     const offline = !navigator.onLine;
-    ui.network.textContent = offline ? "Offline · dados locais" : "Online";
-    ui.network.classList.toggle("is-offline", offline);
+    /* No topo só aparece o que foge do normal; o menu mostra os dois estados. */
+    ui.network.textContent = offline ? "Offline" : "";
+    ui.network.hidden = !offline;
+    ui.menuNetwork.textContent = offline ? "Offline · usando os dados do aparelho" : "Online";
+    ui.menuNetwork.classList.toggle("is-offline", offline);
     if (offline) {
         removeBasemap(announce ? "Sem conexão. Camadas, busca, GPS e medição continuam funcionando." : "");
     } else {
@@ -654,7 +654,7 @@ function addLayerToMap(layer) {
             layer.records.push(record);
             if (interactive) {
                 leafletLayer.on("click", (event) => {
-                    if (isMeasuring()) return;
+                    if (isCapturing()) return;
                     L.DomEvent.stop(event);
                     openFeature(record, { framing: "reveal", focus: event.latlng });
                 });
@@ -958,6 +958,7 @@ let sheetHistoryEntry = false;
 let openSheetName = null;
 
 function hideSheets() {
+    if (openSheetName === "search") ui.searchInput.blur();
     Object.values(sheets).forEach((sheet) => { sheet.hidden = true; });
     Object.values(navButtons).forEach((button) => button.setAttribute("aria-expanded", "false"));
     openSheetName = null;
@@ -1076,7 +1077,9 @@ function enableSheetDrag(sheet) {
     });
 }
 
-const isMeasuring = () => openSheetName === "measure";
+/* Medir aberto: em Distância e Área o toque marca vértices; em Ponto, abre o ponto tocado; em Trilha, o mapa responde como sempre. */
+const isMeasuring = () => openSheetName === "measure" && (measure.tool === "distance" || measure.tool === "area");
+const isCapturing = () => isMeasuring() || (openSheetName === "measure" && measure.tool === "point");
 
 /* Faixa do topo do mapa ocupada pelo painel do GPS e pela faixa de navegação. */
 const TOP_OVERLAY_PX = 70;
@@ -1134,14 +1137,31 @@ function positionCrosshair() {
 }
 
 function updateMapModes() {
-    const measuring = isMeasuring();
-    mapElement.classList.toggle("is-capturing", measuring);
-    ui.crosshair.hidden = !(measuring || openSheetName === "points");
+    const capturing = isCapturing();
+    mapElement.classList.toggle("is-capturing", capturing);
+    ui.crosshair.hidden = !capturing;
     positionCrosshair();
     ui.navBanner.hidden = !nav.target || openSheetName === "navigate";
-    if (openSheetName === "measure") renderMeasurement();
+    if (openSheetName === "measure") {
+        renderMeasurement();
+        renderSavedLists();
+    }
     if (openSheetName === "navigate") renderNavigation();
-    if (openSheetName === "points") renderPointsList();
+    updateSearchBar();
+    const menuOpen = openSheetName === "menu";
+    ui.menuBackdrop.hidden = !menuOpen;
+    /* Com o menu aberto, teclado e leitor de tela ficam só nele. */
+    document.querySelectorAll(".topbar, main, .map-overlay-top, .map-controls, .bottom-nav, .update-banner").forEach((element) => {
+        element.inert = menuOpen;
+    });
+}
+
+/* Com a pesquisa aberta, o botão do menu vira "voltar" e fecha os resultados. */
+function updateSearchBar() {
+    const searching = openSheetName === "search";
+    ui.menuToggleIcon.setAttribute("href", searching ? "#m-voltar" : "../assets/icons/ui/sprite.svg#ic-menu");
+    ui.menuToggle.setAttribute("aria-label", searching ? "Fechar a pesquisa" : "Abrir o menu");
+    ui.clearSearch.hidden = !ui.searchInput.value;
 }
 
 /* ---------- Feição selecionada ---------- */
@@ -1317,6 +1337,7 @@ const gps = {
     follow: false,
     hadFix: false,
     pendingMark: false,
+    pendingShow: false,
     marker: null,
     accuracyCircle: null
 };
@@ -1391,6 +1412,7 @@ function stopWatch() {
     gps.fix = null;
     gps.follow = false;
     gps.hadFix = false;
+    gps.pendingShow = false;
     gps.marker?.remove();
     gps.accuracyCircle?.remove();
     gps.marker = null;
@@ -1466,6 +1488,11 @@ function onPosition(position) {
     if (gps.pendingMark && fix.accuracy <= 50) {
         gps.pendingMark = false;
         markCurrentPosition();
+    }
+    /* Pedido pelo menu; se outra folha foi aberta enquanto o sinal não vinha, não a troca. */
+    if (gps.pendingShow) {
+        gps.pendingShow = false;
+        if (!openSheetName) openMyPosition();
     }
     renderNavigation();
     scheduleHeadingRender();
@@ -1782,6 +1809,10 @@ function openPoint(latlng, { title = "", waypoint = null, alt = null, accuracy =
     ensureVisible(point);
 }
 
+function openMyPosition() {
+    if (gps.fix) openPoint(gps.fix, { title: "Minha posição", alt: gps.fix.alt, accuracy: gps.fix.accuracy });
+}
+
 function savePoint(event) {
     event.preventDefault();
     if (!pointContext) return;
@@ -1863,7 +1894,7 @@ function emptyMessage(text) {
     return element;
 }
 
-function renderPointsList() {
+function renderSavedLists() {
     ui.waypointList.replaceChildren();
     const waypoints = [...field.waypoints].sort((a, b) => b.createdAt - a.createdAt);
     if (!waypoints.length) {
@@ -1892,7 +1923,7 @@ function renderPointsList() {
             onOpen: () => {
                 setFollow(false);
                 map.fitBounds(L.latLngBounds(saved.points.map(([lat, lng]) => [lat, lng])), { padding: [30, 30], maxZoom: 18 });
-                ui.waypointList.closest(".bottom-sheet").classList.add("is-collapsed");
+                setSheetCollapsed(sheets.measure, true);
             },
             actionLabel: "Excluir",
             onAction: () => {
@@ -1900,7 +1931,7 @@ function renderPointsList() {
                 field.tracks = field.tracks.filter((item) => item.id !== saved.id);
                 persistField("Trilha excluída.");
                 renderTracksOnMap();
-                renderPointsList();
+                renderSavedLists();
             }
         }));
     }
@@ -1979,7 +2010,7 @@ function finishTrack() {
     }
     renderTracksOnMap();
     renderTrackPanel();
-    if (openSheetName === "points") renderPointsList();
+    if (openSheetName === "measure") renderSavedLists();
 }
 
 function addTrackFix(fix) {
@@ -2012,22 +2043,37 @@ function renderTrackPanel() {
     ui.trackToggle.classList.toggle("is-recording", track.recording);
     ui.trackFinish.disabled = !current;
     ui.recordingChip.hidden = !track.recording;
-    /* Ponto vermelho em Pontos: trilha gravando (pulsa) ou pausada esperando ser finalizada. */
-    ui.pointsBadge.hidden = !current;
-    ui.pointsBadge.classList.toggle("is-live", track.recording);
-    navButtons.points.setAttribute("aria-label", current ? `Pontos · trilha ${track.recording ? "gravando" : "pausada"}` : "Pontos");
+    /* Ponto vermelho em Medir: trilha gravando (pulsa) ou pausada esperando ser finalizada. */
+    ui.trackBadge.hidden = !current;
+    ui.trackBadge.classList.toggle("is-live", track.recording);
+    navButtons.measure.setAttribute("aria-label", current ? `Medir · trilha ${track.recording ? "gravando" : "pausada"}` : "Medir");
     ui.recordingChipText.textContent = `Gravando · ${formatDistance(current?.distance || 0)}`;
 }
 
 /* ---------- Medição ---------- */
 
-const measure = { mode: "distance", points: [], walking: false };
+/* tool: aba aberta (distance, area, point, track). mode: forma da medição em curso, mantida ao trocar para Ponto ou Trilha. */
+const measure = { tool: "distance", mode: "distance", points: [], walking: false };
 
-function setMeasureMode(mode) {
-    measure.mode = mode;
-    $("#measure-distance").setAttribute("aria-checked", String(mode === "distance"));
-    $("#measure-area").setAttribute("aria-checked", String(mode === "area"));
+function setMeasureTool(tool) {
+    measure.tool = tool;
+    if (tool === "distance" || tool === "area") measure.mode = tool;
+    const panel = tool === "point" || tool === "track" ? tool : "shape";
+    document.querySelectorAll("[data-measure-tool]").forEach((button) => {
+        button.setAttribute("aria-checked", String(button.dataset.measureTool === tool));
+    });
+    document.querySelectorAll("[data-measure-panel]").forEach((element) => {
+        element.hidden = element.dataset.measurePanel !== panel;
+    });
+    sheets.measure.querySelector(".sheet-body").scrollTop = 0;
     renderMeasurement();
+    updateMapModes();
+}
+
+function openMeasure(tool) {
+    setMeasureTool(tool);
+    if (openSheetName === "measure") setSheetCollapsed(sheets.measure, false);
+    else openSheet("measure");
 }
 
 function addMeasurePoint(latlng) {
@@ -2125,7 +2171,7 @@ function saveMeasureAsTrack() {
         distance: geo.pathLength(points),
         points: points.map((point) => [point.lat, point.lng, null, null])
     });
-    persistField("Medição salva em Pontos → Trilhas.");
+    persistField("Medição salva em Medir → Trilha.");
     renderTracksOnMap();
 }
 
@@ -2221,19 +2267,49 @@ function showSearchResults(query) {
 
 /* ---------- Eventos ---------- */
 
-function showSearch() {
+function openSearchPanel() {
+    if (openSheetName === "search") return;
+    /* O aviso temporário ocupa o mesmo lugar dos resultados. */
+    ui.toast.hidden = true;
     openSheet("search");
     showSearchResults(ui.searchInput.value);
+}
+
+function showSearch() {
+    openSearchPanel();
     ui.searchInput.focus();
 }
 
 navButtons.layers.addEventListener("click", () => toggleSheet("layers"));
-navButtons.search.addEventListener("click", () => {
-    if (openSheetName === "search") closeSheets();
-    else showSearch();
-});
 navButtons.measure.addEventListener("click", () => toggleSheet("measure"));
-navButtons.points.addEventListener("click", () => toggleSheet("points"));
+navButtons.menu.addEventListener("click", () => {
+    if (openSheetName === "search") {
+        closeSheets();
+        return;
+    }
+    openSheet("menu");
+    $("#menu-close").focus();
+});
+ui.menuBackdrop.addEventListener("click", closeSheets);
+document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && openSheetName) closeSheets();
+});
+$("#menu-coordinate").addEventListener("click", () => {
+    ui.searchInput.value = "";
+    showSearch();
+    ui.searchCaption.textContent = "Digite a coordenada. Exemplos: -20.0868, -46.0424 · 20°05'12\"S 46°02'33\"O · 23K 391015 7778573";
+    ui.searchResults.hidden = true;
+});
+$("#menu-position").addEventListener("click", () => {
+    if (gps.fix) {
+        openMyPosition();
+        return;
+    }
+    closeSheets();
+    gps.pendingShow = true;
+    ensureGps();
+    showToast("Procurando sua posição…");
+});
 
 document.querySelectorAll(".close-sheet").forEach((button) => button.addEventListener("click", closeSheets));
 document.querySelectorAll(".bottom-sheet").forEach(enableSheetDrag);
@@ -2249,14 +2325,12 @@ document.querySelectorAll(".sheet-handle").forEach((handle) => {
 ui.featureMore.addEventListener("click", () => {
     setSheetCollapsed(sheets.feature, !sheets.feature.classList.contains("is-collapsed"));
 });
-ui.recordingChip.addEventListener("click", () => openSheet("points"));
+ui.recordingChip.addEventListener("click", () => openMeasure("track"));
 window.addEventListener("resize", positionCrosshair);
 
 ui.locate.addEventListener("click", onLocateClick);
 $("#home-button").addEventListener("click", fitLayers);
-ui.hud.addEventListener("click", () => {
-    if (gps.fix) openPoint(gps.fix, { title: "Minha posição", alt: gps.fix.alt, accuracy: gps.fix.accuracy });
-});
+ui.hud.addEventListener("click", openMyPosition);
 ui.navBanner.addEventListener("click", () => openSheet("navigate"));
 
 document.querySelectorAll("[data-basemap]").forEach((button) => {
@@ -2285,8 +2359,9 @@ $("#feature-point").addEventListener("click", () => {
     if (anchor) openPoint(anchor, { title: record.label });
 });
 
-$("#measure-distance").addEventListener("click", () => setMeasureMode("distance"));
-$("#measure-area").addEventListener("click", () => setMeasureMode("area"));
+document.querySelectorAll("[data-measure-tool]").forEach((button) => {
+    button.addEventListener("click", () => setMeasureTool(button.dataset.measureTool));
+});
 $("#measure-add-center").addEventListener("click", () => addMeasurePoint(visibleCenter()));
 $("#measure-add-gps").addEventListener("click", () => {
     if (gps.fix) {
@@ -2342,6 +2417,8 @@ $("#point-navigate").addEventListener("click", () => {
 
 map.on("click", ({ latlng }) => {
     if (isMeasuring()) addMeasurePoint(latlng);
+    else if (isCapturing()) openPoint(latlng);
+    else if (openSheetName === "search") closeSheets();
 });
 /* Toque longo (ou clique direito): coordenadas do ponto. */
 map.on("contextmenu", ({ latlng }) => {
@@ -2352,18 +2429,27 @@ map.on("dragstart", () => {
     if (gps.follow) setFollow(false);
 });
 
+/* O clique cobre o campo que continuou com foco depois de os resultados fecharem (botão Voltar). */
+ui.searchInput.addEventListener("focus", openSearchPanel);
+ui.searchInput.addEventListener("click", openSearchPanel);
 $("#search-form").addEventListener("submit", (event) => {
     event.preventDefault();
+    openSearchPanel();
     showSearchResults(ui.searchInput.value);
+    ui.searchInput.blur();
 });
 ui.searchInput.addEventListener("input", () => {
+    openSearchPanel();
+    updateSearchBar();
     window.clearTimeout(searchTimer);
     searchTimer = window.setTimeout(() => showSearchResults(ui.searchInput.value), SEARCH_DEBOUNCE_MS);
 });
-$("#clear-search").addEventListener("click", () => {
+ui.clearSearch.addEventListener("click", () => {
+    window.clearTimeout(searchTimer);
     ui.searchInput.value = "";
+    showSearch();
     showSearchResults("");
-    ui.searchInput.focus();
+    updateSearchBar();
 });
 
 window.addEventListener("offline", () => updateConnectivity(true));
@@ -2413,7 +2499,7 @@ renderLayerList();
 renderWaypointsOnMap();
 renderTracksOnMap();
 renderTrackPanel();
-setMeasureMode("distance");
+setMeasureTool("distance");
 updateLocateButton();
 
 if (catalog.server) {
@@ -2425,14 +2511,14 @@ if (catalog.server) {
     }
     ui.campoStatus.textContent = `Coletas reais do servidor de campo (${host}). Camadas desligadas carregam ao ativar.`;
 }
-/* Atalhos do app instalado (manifest): #buscar e #pontos. #navegar vem de instalações antigas e abre a busca, onde se digita a coordenada. */
+/* Atalhos do app instalado (manifest): #buscar e #pontos (aba Ponto de Medir). #navegar vem de instalações antigas e abre a busca, onde se digita a coordenada. */
 const shortcut = { "#buscar": "search", "#navegar": "search", "#pontos": "points" }[location.hash];
 if (shortcut) {
     history.replaceState(null, "", location.pathname + location.search);
     if (shortcut === "search") showSearch();
-    else openSheet(shortcut);
+    else openMeasure("point");
 }
-if (track.current) showToast("Há uma trilha em andamento (pausada). Continue em Pontos.", 6000);
+if (track.current) showToast("Há uma trilha em andamento (pausada). Continue em Medir → Trilha.", 6000);
 
 const initialLayers = [...layerStates.values()].filter((layer) => layer.visible);
 let loadedCount = 0;

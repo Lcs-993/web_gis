@@ -477,11 +477,11 @@ As fichas coletadas no celular pelo **aplicativo de campo**
 ([-app-campo-agronomico](https://github.com/Lcs-993/-app-campo-agronomico))
 chegam ao servidor dele (pasta `backend/` daquele repositório), que publica
 camadas GeoJSON. Com o endereço desse servidor definido, o WebGIS carrega essas
-camadas **no lugar da demonstração** "Coletas de campo (demonstração)":
+camadas logo antes dos talhões:
 
 | Camada | O que mostra |
 | --- | --- |
-| **Coletas do app de campo** | Uma feição por ficha, no mesmo cartão de coleta da demonstração: tipo, alvo, nível, resultado (II, ninfas/m, % de tocos brocados), status de corte, responsável, fotos e o talhão relacionado. Visível e com tema por **Tipo** na abertura |
+| **Coletas do app de campo** | Uma feição por ficha, no cartão de coleta: tipo, alvo, nível, resultado (II, ninfas/m, % de tocos brocados), status de corte, responsável, fotos e o talhão relacionado. Visível e com tema por **Tipo** na abertura |
 | CQ · Liberação de corte (talhões) | Talhões pela última ficha de CQ, com tema por **Liberação de corte** |
 | Cigarrinha · Ninfas/m (talhões) | Talhões pela última ficha de cigarrinha, com tema por **Acima do NDE** |
 | Pragas do solo (talhões) | Talhões pela última ficha de pragas do solo, com tema por **Alerta de praga crítica** |

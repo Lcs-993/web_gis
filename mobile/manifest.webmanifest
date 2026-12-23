@@ -54,8 +54,8 @@
             ]
         },
         {
-            "name": "Pontos e trilhas",
-            "short_name": "Pontos",
+            "name": "Marcar ponto ou gravar trilha",
+            "short_name": "Marcar",
             "url": "./#pontos",
             "icons": [
                 {

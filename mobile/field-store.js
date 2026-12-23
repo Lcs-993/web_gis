@@ -3,7 +3,7 @@
 
    Guarda no aparelho (localStorage) os pontos marcados e as
    trilhas gravadas. Os dados ficam só neste navegador até serem
-   exportados (GPX ou GeoJSON) na aba Pontos.
+   exportados (GPX ou GeoJSON) pelo menu lateral.
 
    Formato:
    - waypoint: { id, name, note, lat, lng, alt, accuracy, createdAt }

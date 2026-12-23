@@ -160,44 +160,6 @@ export const LAYERS = [
         labels: { visible: true, fields: ["Fazenda"], minZoom: 13 }
     },
     {
-        /*
-           DEMONSTRAÇÃO: 45 coletas FICTÍCIAS (pragas, doenças, daninhas,
-           qualidade e condição da lavoura) dentro de talhões reais, com
-           fotos ilustrativas em assets/coletas_demo/. Só para avaliar o
-           pop-up de coleta; remover quando houver a camada real.
-        */
-        id: "coletas_demo",
-        name: "Coletas de campo (demonstração)",
-        url: "geojson/coletas_demo.geojson",
-        color: "#f2c14e",
-        visible: true,
-        /* Pontos coloridos pelo tipo de coleta já na abertura. */
-        theme: { field: "Tipo" },
-        popup: {
-            template: "coleta",
-            /* Papel de cada atributo no pop-up (nome do atributo no arquivo). */
-            fields: {
-                code: "Código",
-                type: "Tipo",
-                target: "Alvo",
-                level: "Nível",
-                result: "Resultado",
-                status: "Status",
-                date: "Data da coleta",
-                by: "Responsável",
-                notes: "Observações",
-                photos: "Fotos",
-                farm: "Fazenda",
-                plot: "Talhão",
-                campaign: "Campanha",
-                updated: "Atualizado em",
-                updatedBy: "Atualizado por"
-            },
-            /* Polígono relacionado: o talhão com a mesma Fazenda + Talhão. */
-            related: { layer: "pol_talhoes", fields: ["Fazenda", "Talhão"] }
-        }
-    },
-    {
         id: "pol_talhoes",
         name: "Talhões",
         /*
@@ -249,8 +211,7 @@ export const LAYERS = [
 
    O servidor do app de campo publica as fichas coletadas como
    camadas GeoJSON. Com um servidor definido, as camadas abaixo
-   entram no lugar da demonstração "coletas_demo" (mesma posição
-   na lista). O endereço vem, nesta ordem, de ?campo=<url> na URL,
+   entram na lista logo antes dos talhões. O endereço vem, nesta ordem, de ?campo=<url> na URL,
    de Configurações → App de campo (guardado no navegador) ou de
    CAMPO_API.url. Sem endereço, nada muda. Ver js/data/campo-api.js.
 
@@ -269,7 +230,7 @@ export const CAMPO_API = {
 
 export const CAMPO_LAYERS = [
     {
-        /* Uma feição por ficha, no formato do cartão de coleta (mesmos atributos da demonstração). */
+        /* Uma feição por ficha, no formato do cartão de coleta. */
         id: "campo_coletas",
         camada: "coletas",
         name: "Coletas do app de campo",

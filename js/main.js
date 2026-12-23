@@ -922,11 +922,11 @@ window.WebGIS = Object.freeze({
 
 /*
    Com o servidor do app de campo definido, as camadas do campo entram
-   no lugar da demonstração de coletas (ver CAMPO_API em config.js).
+   logo antes dos talhões (ver CAMPO_API em config.js).
 */
 const SERVIDOR_CAMPO = servidorCampo();
 const CAMADAS_INICIAIS = SERVIDOR_CAMPO
-    ? LAYERS.flatMap((definition) => (definition.id === "coletas_demo" ? camadasDoCampo(SERVIDOR_CAMPO) : [definition]))
+    ? LAYERS.flatMap((definition) => (definition.id === "pol_talhoes" ? [...camadasDoCampo(SERVIDOR_CAMPO), definition] : [definition]))
     : LAYERS;
 
 Promise.all(CAMADAS_INICIAIS.map((definition, index) =>

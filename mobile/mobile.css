@@ -36,7 +36,7 @@
     --radius-pill: 999px;
     --map-bg: #232326;
 
-    --topbar-h: 50px;
+    --topbar-h: 60px;
     --nav-h: 62px;
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -137,18 +137,16 @@ textarea:focus-visible {
     z-index: 500;
     inset: 0 0 auto;
     height: calc(var(--topbar-h) + var(--safe-top));
-    padding: var(--safe-top) 14px 0;
+    padding: var(--safe-top) 8px 0;
     display: flex;
     align-items: center;
-    justify-content: space-between;
     border-bottom: 0.5px solid var(--glass-border);
     background: var(--glass-bg);
     backdrop-filter: var(--glass-blur);
     -webkit-backdrop-filter: var(--glass-blur);
 }
 
-.brand,
-.topbar-actions {
+.brand {
     display: flex;
     align-items: center;
 }
@@ -185,33 +183,40 @@ textarea:focus-visible {
     font-size: 12px;
 }
 
-.topbar-actions {
-    flex: none;
-    gap: 8px;
-}
-
-.network-status {
-    max-width: 130px;
-    overflow: hidden;
-    color: var(--accent-text);
-    font-size: 11px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.network-status.is-offline {
-    color: var(--warning);
-    font-weight: 600;
-}
-
-.install-button {
-    min-height: 32px;
-    padding: 0 12px;
+/* Barra de pesquisa: menu à esquerda, campo e botão de limpar. */
+.search-bar {
+    width: 100%;
+    max-width: 640px;
+    height: 46px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
     border: 1px solid var(--glass-border);
     border-radius: var(--radius-pill);
     background: var(--glass-bg-strong);
-    color: var(--accent-text);
-    font-size: 12px;
+}
+
+.search-bar:focus-within {
+    border-color: var(--accent);
+}
+
+.search-bar-button {
+    width: 46px;
+    height: 44px;
+    display: grid;
+    flex: none;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text);
+}
+
+.network-status {
+    flex: none;
+    margin: 0 12px 0 6px;
+    color: var(--warning);
+    font-size: 11.5px;
     font-weight: 600;
 }
 
@@ -478,7 +483,7 @@ main,
 /* ---------- Barra inferior ---------- */
 
 /*
-   Quatro ferramentas, cada uma ocupando a largura toda da sua coluna (alvo
+   Duas ferramentas, cada uma ocupando a largura toda da sua coluna (alvo
    grande para usar com luva ou em movimento). A ferramenta aberta ganha a
    pílula verde atrás do ícone e o rótulo em negrito.
 */
@@ -489,7 +494,7 @@ main,
     min-height: calc(var(--nav-h) + var(--safe-bottom));
     padding: 0 6px var(--safe-bottom);
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     border-top: 0.5px solid var(--glass-border);
     background: var(--glass-bg);
     backdrop-filter: var(--glass-blur);
@@ -585,26 +590,26 @@ main,
     top: calc(var(--topbar-h) + var(--safe-top) + 8px);
     left: 8px;
     right: 8px;
-    padding: 8px;
-}
-
-#search-form {
-    min-height: 46px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 10px 8px 4px;
 }
 
 #search-input {
     width: 100%;
     min-width: 0;
-    height: 46px;
-    padding: 0 10px;
+    height: 44px;
+    padding: 0 4px;
     border: 0;
     outline: none;
     background: transparent;
     color: var(--text);
     font-size: 16px;
+}
+
+/* O botão de limpar é o nosso; sem o "x" nativo do navegador. */
+#search-input::-webkit-search-cancel-button {
+    display: none;
 }
 
 #search-input::placeholder {
@@ -1132,10 +1137,10 @@ main,
     grid-template-columns: repeat(3, 1fr);
 }
 
-.segmented-control.compact {
+.segmented-control.tools {
     min-width: 0;
-    max-width: 260px;
     flex: 1;
+    grid-template-columns: 1.25fr 1fr 1fr 1fr;
 }
 
 .segment-button {
@@ -1712,6 +1717,95 @@ main,
     font-variant-numeric: tabular-nums;
 }
 
+/* ---------- Menu lateral ---------- */
+
+.menu-backdrop {
+    position: fixed;
+    z-index: 690;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.menu-drawer {
+    position: fixed;
+    z-index: 700;
+    inset: 0 auto 0 0;
+    width: min(320px, 86vw);
+    padding: var(--safe-top) 0 0;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--glass-border);
+    background: var(--glass-bg-solid);
+    box-shadow: var(--shadow-lg);
+    animation: menu-in 0.2s ease-out;
+}
+
+@keyframes menu-in {
+    from { transform: translateX(-100%); }
+}
+
+.menu-header {
+    min-height: var(--topbar-h);
+    padding: 0 10px 0 16px;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.menu-body {
+    min-height: 0;
+    flex: 1;
+    padding: 12px 16px calc(var(--safe-bottom) + 20px);
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+
+.menu-network {
+    margin: 0;
+    color: var(--accent-text);
+    font-size: 12px;
+}
+
+.menu-network.is-offline {
+    color: var(--warning);
+    font-weight: 600;
+}
+
+.menu-item {
+    width: 100%;
+    min-height: 50px;
+    padding: 6px 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-size: 14px;
+    text-align: left;
+}
+
+.menu-item > span {
+    display: grid;
+    gap: 2px;
+}
+
+.menu-item small {
+    color: var(--text-muted);
+    font-size: 11.5px;
+}
+
+.menu-item .icon {
+    color: var(--text-muted);
+}
+
+.menu-install {
+    width: 100%;
+    margin-top: 20px;
+}
+
 .sr-only {
     position: absolute;
     width: 1px;
@@ -1771,6 +1865,7 @@ main,
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .menu-drawer,
     .recording-dot,
     .nav-badge,
     .nav-icon,

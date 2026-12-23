@@ -40,7 +40,7 @@ export function createCampoSettings() {
         chave.value = atual.chave;
         situacao.textContent = atual.origem === "config"
             ? "Servidor oficial (config.js). Um endereço salvo aqui vale só para este navegador."
-            : "Servidor salvo neste navegador. As coletas do app de campo substituem a demonstração.";
+            : "Servidor salvo neste navegador. As coletas do app de campo aparecem na lista de camadas.";
     }
 
     byId("campo-servidor-testar").addEventListener("click", async () => {

@@ -29,7 +29,7 @@ Cada arquivo deve:
 
 | Arquivo | Origem | Feições |
 | --- | --- | --- |
-| `coletas_demo.geojson` | coletas fictícias para avaliar o pop-up de coleta | 20 |
+| `coletas_demo.geojson` | coletas fictícias para avaliar o pop-up de coleta; nenhuma camada usa mais este arquivo | 20 |
 
 **Usina, fazendas e talhões não ficam mais aqui** (28/11/2026): vêm do Supabase,
 publicados pelo geodb (ver o README principal, seção Camadas). Os arquivos
