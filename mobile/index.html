@@ -61,9 +61,9 @@
                 <small id="nav-banner-name">Destino</small>
             </span>
         </button>
-        <div id="recording-chip" class="recording-chip" role="status" hidden>
+        <button id="recording-chip" class="recording-chip" type="button" aria-label="Abrir a trilha em gravação" hidden>
             <span class="recording-dot" aria-hidden="true"></span><span id="recording-chip-text">Gravando trilha</span>
-        </div>
+        </button>
     </div>
 
     <div class="map-controls" aria-label="Controles do mapa">
@@ -109,6 +109,12 @@
                 <button class="segment-button" type="button" role="radio" data-theme-option="dark" aria-checked="false">Escuro</button>
                 <button class="segment-button" type="button" role="radio" data-theme-option="light" aria-checked="false">Claro (sol forte)</button>
             </div>
+            <h2 class="sheet-subtitle">Tela</h2>
+            <label class="style-check toggle-row">
+                <input id="keep-awake" type="checkbox" checked>
+                Manter a tela ligada com GPS, navegação ou gravação ativos
+            </label>
+            <p class="style-help">O navegador só lê o GPS com o app aberto e a tela ligada. Com a tela bloqueada, a trilha pausa.</p>
         </div>
     </section>
 
@@ -132,6 +138,10 @@
                 <svg class="icon" aria-hidden="true"><use href="#m-ponto"></use></svg>Coordenadas
             </button>
         </div>
+        <button id="feature-more" class="sheet-more" type="button" aria-expanded="false" aria-controls="feature-properties">
+            <span id="feature-more-text">Ver atributos</span>
+            <svg class="sheet-more-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
         <div class="sheet-body">
             <dl id="feature-properties" class="feature-properties"></dl>
         </div>
@@ -228,35 +238,6 @@
                 <svg class="icon" aria-hidden="true"><use href="#m-ponto"></use></svg>Salvar
             </button>
         </div>
-
-        <div class="sheet-body">
-            <form id="goto-form" class="goto-form">
-                <label for="goto-input" class="sheet-subtitle">Ir para coordenada</label>
-                <div class="goto-row">
-                    <input id="goto-input" type="text" inputmode="text" autocomplete="off" placeholder="-20.0868, -46.0424 · 23K 391015 7778573" enterkeyhint="go">
-                    <button class="primary-button" type="submit">Ir</button>
-                </div>
-                <p id="goto-hint" class="style-help">Aceita graus decimais, graus-minutos-segundos e UTM (zona e banda). Para outro destino, abra uma feição ou um ponto salvo e toque em Navegar.</p>
-            </form>
-
-            <h2 class="sheet-subtitle">Trilha GPS</h2>
-            <div class="track-panel">
-                <div>
-                    <output id="track-distance" class="track-value">0 m</output>
-                    <p id="track-details" class="measure-details">Grave o caminho percorrido para salvar ou exportar.</p>
-                </div>
-                <div class="track-buttons">
-                    <button id="track-toggle" class="primary-button" type="button"><svg class="icon" aria-hidden="true"><use href="#m-gravar"></use></svg><span>Gravar</span></button>
-                    <button id="track-finish" class="secondary-button" type="button" disabled>Finalizar</button>
-                </div>
-            </div>
-
-            <label class="style-check toggle-row">
-                <input id="keep-awake" type="checkbox" checked>
-                Manter a tela ligada com GPS, navegação ou gravação ativos
-            </label>
-            <p class="style-help">O navegador só lê o GPS com o app aberto e a tela ligada. Com a tela bloqueada, a trilha pausa.</p>
-        </div>
     </section>
 
     <section id="points-sheet" class="bottom-sheet" aria-labelledby="points-title" hidden>
@@ -278,9 +259,20 @@
                 <svg class="icon" aria-hidden="true"><use href="#m-mira"></use></svg><span>Marcar centro da mira</span>
             </button>
         </div>
+        <div class="track-panel">
+            <div>
+                <output id="track-distance" class="track-value">0 m</output>
+                <p id="track-details" class="measure-details">Grave o caminho percorrido para salvar ou exportar.</p>
+            </div>
+            <div class="track-buttons">
+                <button id="track-toggle" class="primary-button" type="button"><svg class="icon" aria-hidden="true"><use href="#m-gravar"></use></svg><span>Gravar trilha</span></button>
+                <button id="track-finish" class="secondary-button" type="button" disabled>Finalizar</button>
+            </div>
+        </div>
         <div class="sheet-body">
+            <h2 class="sheet-subtitle">Pontos</h2>
             <div id="waypoint-list" class="item-list"></div>
-            <h2 class="sheet-subtitle">Trilhas</h2>
+            <h2 class="sheet-subtitle">Trilhas salvas</h2>
             <div id="track-list" class="item-list"></div>
             <div class="sheet-actions">
                 <button id="export-geojson" class="secondary-button" type="button">
@@ -336,21 +328,19 @@
         </div>
     </section>
 
+    <!-- Quatro ferramentas fixas. Navegar não tem aba: abre a partir de um talhão, ponto ou coordenada, e a faixa azul no topo volta a ela. -->
     <nav class="bottom-nav" aria-label="Ferramentas de campo">
         <button id="layers-toggle" class="nav-action" type="button" aria-expanded="false" aria-controls="layers-sheet">
-            <svg class="icon" aria-hidden="true"><use href="../assets/icons/ui/sprite.svg#ic-camadas-ui"></use></svg><span>Camadas</span>
+            <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="../assets/icons/ui/sprite.svg#ic-camadas-ui"></use></svg></span><span class="nav-label">Camadas</span>
         </button>
         <button id="search-toggle" class="nav-action" type="button" aria-expanded="false" aria-controls="search-panel">
-            <svg class="icon" aria-hidden="true"><use href="../assets/icons/ui/sprite.svg#ic-busca"></use></svg><span>Buscar</span>
+            <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="../assets/icons/ui/sprite.svg#ic-busca"></use></svg></span><span class="nav-label">Buscar</span>
         </button>
         <button id="measure-toggle" class="nav-action" type="button" aria-expanded="false" aria-controls="measure-sheet">
-            <svg class="icon" aria-hidden="true"><use href="../assets/icons/ui/sprite.svg#ic-medir"></use></svg><span>Medir</span>
-        </button>
-        <button id="navigate-toggle" class="nav-action" type="button" aria-expanded="false" aria-controls="navigate-sheet">
-            <svg class="icon" aria-hidden="true"><use href="#m-navegar"></use></svg><span>Navegar</span>
+            <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="../assets/icons/ui/sprite.svg#ic-medir"></use></svg></span><span class="nav-label">Medir</span>
         </button>
         <button id="points-toggle" class="nav-action" type="button" aria-expanded="false" aria-controls="points-sheet">
-            <svg class="icon" aria-hidden="true"><use href="#m-ponto"></use></svg><span>Pontos</span>
+            <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#m-ponto"></use></svg><span id="points-badge" class="nav-badge" hidden></span></span><span class="nav-label">Pontos</span>
         </button>
     </nav>
 

@@ -43,9 +43,9 @@
     ],
     "shortcuts": [
         {
-            "name": "Navegar",
-            "short_name": "Navegar",
-            "url": "./#navegar",
+            "name": "Buscar talhão ou coordenada",
+            "short_name": "Buscar",
+            "url": "./#buscar",
             "icons": [
                 {
                     "src": "../assets/icons/icon-192.png",

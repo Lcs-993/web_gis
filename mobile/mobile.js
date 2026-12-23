@@ -156,6 +156,7 @@ const ui = {
     navBannerName: $("#nav-banner-name"),
     recordingChip: $("#recording-chip"),
     recordingChipText: $("#recording-chip-text"),
+    pointsBadge: $("#points-badge"),
     locate: $("#locate-button"),
     searchInput: $("#search-input"),
     searchResults: $("#search-results"),
@@ -165,6 +166,8 @@ const ui = {
     styleControls: $("#style-controls"),
     featureMetrics: $("#feature-metrics"),
     featureProperties: $("#feature-properties"),
+    featureMore: $("#feature-more"),
+    featureMoreText: $("#feature-more-text"),
     measureResult: $("#measure-result"),
     measureDetails: $("#measure-details"),
     measureWalk: $("#measure-walk"),
@@ -210,7 +213,6 @@ const navButtons = {
     layers: $("#layers-toggle"),
     search: $("#search-toggle"),
     measure: $("#measure-toggle"),
-    navigate: $("#navigate-toggle"),
     points: $("#points-toggle")
 };
 
@@ -645,7 +647,7 @@ function addLayerToMap(layer) {
                 leafletLayer.on("click", (event) => {
                     if (isMeasuring()) return;
                     L.DomEvent.stop(event);
-                    openFeature(record);
+                    openFeature(record, { framing: "reveal", focus: event.latlng });
                 });
             }
         }
@@ -949,13 +951,16 @@ function hideSheets() {
     updateMapModes();
 }
 
-function openSheet(name) {
+function openSheet(name, { collapsed = false } = {}) {
     hideSheets();
     const sheet = sheets[name];
     sheet.hidden = false;
-    sheet.classList.remove("is-collapsed");
+    sheet.classList.toggle("is-collapsed", collapsed);
     sheet.scrollTop = 0;
+    const body = sheet.querySelector(".sheet-body");
+    if (body) body.scrollTop = 0;
     openSheetName = name;
+    syncSheetState(sheet);
     navButtons[name]?.setAttribute("aria-expanded", "true");
     /* O botão Voltar do Android fecha a folha em vez de sair do app. */
     if (!sheetHistoryEntry) {
@@ -985,22 +990,103 @@ window.addEventListener("popstate", () => {
     }
 });
 
+/* Recolhida: só o cabeçalho e as ações ficam à vista; expandida: o corpo (atributos, listas) aparece e rola. */
+function syncSheetState(sheet) {
+    if (sheet !== sheets.feature) return;
+    const expanded = !sheet.classList.contains("is-collapsed");
+    const count = ui.featureProperties.childElementCount;
+    ui.featureMore.hidden = !count;
+    ui.featureMore.setAttribute("aria-expanded", String(expanded));
+    ui.featureMoreText.textContent = expanded
+        ? "Ocultar atributos"
+        : `Ver ${formatNumber(count, 0)} ${count === 1 ? "atributo" : "atributos"}`;
+}
+
+function setSheetCollapsed(sheet, collapsed) {
+    sheet.classList.toggle("is-collapsed", collapsed);
+    syncSheetState(sheet);
+    positionCrosshair();
+    /* A folha cresceu: o talhão selecionado não pode ficar escondido atrás dela. */
+    if (!collapsed && sheet === sheets.feature && selectedRecord) revealRecord(selectedRecord);
+}
+
+/*
+   Arrastar a alça ou o cabeçalho: para cima expande; para baixo recolhe
+   e, se já estiver recolhida (ou não tiver corpo), fecha.
+*/
+let suppressHandleClick = 0;
+
+function enableSheetDrag(sheet) {
+    let drag = null;
+    /* Movimento e soltura são ouvidos na janela: o dedo sai da folha ao arrastar para cima. */
+    const onMove = (event) => {
+        if (!drag || event.pointerId !== drag.id) return;
+        drag.dy = event.clientY - drag.y;
+        if (!drag.moved) {
+            if (Math.abs(drag.dy) < 8) return;
+            drag.moved = true;
+            sheet.classList.add("is-dragging");
+        }
+        /* Para baixo a folha acompanha o dedo; para cima só um pouco, como resistência. */
+        const offset = drag.dy > 0 ? drag.dy : Math.max(-24, drag.dy / 4);
+        sheet.style.transform = `translateY(${offset}px)`;
+    };
+    const finish = (event) => {
+        if (!drag || event.pointerId !== drag.id) return;
+        const { dy, moved } = drag;
+        drag = null;
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", finish);
+        window.removeEventListener("pointercancel", finish);
+        sheet.classList.remove("is-dragging");
+        sheet.style.transform = "";
+        if (!moved || event.type === "pointercancel") return;
+        suppressHandleClick = Date.now();
+        const collapsible = Boolean(sheet.querySelector(".sheet-body"));
+        const collapsed = sheet.classList.contains("is-collapsed");
+        if (dy < -36 && collapsible && collapsed) setSheetCollapsed(sheet, false);
+        else if (dy > 48) {
+            if (collapsible && !collapsed) setSheetCollapsed(sheet, true);
+            else closeSheets();
+        }
+    };
+    sheet.addEventListener("pointerdown", (event) => {
+        if (drag || !event.isPrimary || event.button > 0) return;
+        const onHandle = event.target.closest(".sheet-handle");
+        if (!onHandle && (!event.target.closest(".sheet-heading") || event.target.closest("button, input, a, label"))) return;
+        drag = { id: event.pointerId, y: event.clientY, dy: 0, moved: false };
+        window.addEventListener("pointermove", onMove);
+        window.addEventListener("pointerup", finish);
+        window.addEventListener("pointercancel", finish);
+    });
+}
+
 const isMeasuring = () => openSheetName === "measure";
 
-/* Parte do mapa não coberta pela folha aberta, em coordenadas do contêiner do mapa. */
+/* Faixa do topo do mapa ocupada pelo painel do GPS e pela faixa de navegação. */
+const TOP_OVERLAY_PX = 70;
+
+/*
+   Parte do mapa não coberta pela folha aberta, em coordenadas do contêiner do mapa.
+   No celular a folha fica embaixo; em tela larga (tablet, celular deitado) ela fica
+   ao lado, à esquerda, e a área livre é a da direita.
+*/
 function visibleMapArea() {
     const mapRect = mapElement.getBoundingClientRect();
     const sheet = openSheetName ? sheets[openSheetName] : null;
+    let left = 0;
     let bottom = mapRect.height;
     if (sheet?.classList.contains("bottom-sheet")) {
-        bottom = Math.min(bottom, sheet.getBoundingClientRect().top - mapRect.top);
+        const rect = sheet.getBoundingClientRect();
+        if (rect.width < mapRect.width * 0.6) left = Math.max(0, rect.right - mapRect.left);
+        else bottom = Math.min(bottom, rect.top - mapRect.top);
     }
-    return { top: 0, bottom: Math.max(80, bottom), width: mapRect.width, mapRect };
+    return { top: 0, left, bottom: Math.max(80, bottom), width: mapRect.width, mapRect };
 }
 
 function visibleCenterPoint() {
     const area = visibleMapArea();
-    return L.point(area.width / 2, (area.top + area.bottom) / 2);
+    return L.point((area.left + area.width) / 2, (area.top + area.bottom) / 2);
 }
 
 const visibleCenter = () => map.containerPointToLatLng(visibleCenterPoint());
@@ -1010,9 +1096,18 @@ function ensureVisible(latlng) {
     const area = visibleMapArea();
     const point = map.latLngToContainerPoint(latlng);
     const margin = 48;
-    if (point.x < margin || point.x > area.width - margin || point.y < margin + 70 || point.y > area.bottom - margin) {
+    if (point.x < area.left + margin || point.x > area.width - margin || point.y < margin + TOP_OVERLAY_PX || point.y > area.bottom - margin) {
         map.panBy(point.subtract(visibleCenterPoint()), { animate: true });
     }
+}
+
+/* Margens para fitBounds que deixam a feição na área livre, fora da folha e do painel do topo. */
+function visiblePadding(extra = 24) {
+    const area = visibleMapArea();
+    return {
+        paddingTopLeft: [area.left + extra, TOP_OVERLAY_PX + extra],
+        paddingBottomRight: [extra + 56, area.mapRect.height - area.bottom + extra]
+    };
 }
 
 function positionCrosshair() {
@@ -1073,13 +1168,58 @@ function renderFeatureMetrics(record) {
     }
 }
 
-function openFeature(record, { fit = true } = {}) {
+/* Ponto de referência da feição selecionada: onde o usuário tocou, ou o ponto do rótulo. */
+let selectedFocus = null;
+
+/*
+   Só desloca o mapa se a feição estiver escondida (sob a folha, o painel do
+   topo ou fora da tela); nunca muda o zoom. Feição maior que a área livre
+   (talhão visto de perto): garante só o ponto tocado.
+*/
+function revealRecord(record) {
+    const bounds = record.leafletLayer.getBounds?.();
+    if (!bounds?.isValid()) {
+        const latlng = record.leafletLayer.getLatLng?.() || recordAnchor(record);
+        if (latlng) ensureVisible(latlng);
+        return;
+    }
+    const area = visibleMapArea();
+    const margin = 16;
+    const topLeft = map.latLngToContainerPoint(bounds.getNorthWest());
+    const bottomRight = map.latLngToContainerPoint(bounds.getSouthEast());
+    const free = {
+        left: area.left + margin,
+        right: area.width - 56 - margin,
+        top: TOP_OVERLAY_PX,
+        bottom: area.bottom - margin
+    };
+    const fitsWidth = bottomRight.x - topLeft.x <= free.right - free.left;
+    const fitsHeight = bottomRight.y - topLeft.y <= free.bottom - free.top;
+    if (!fitsWidth || !fitsHeight) {
+        const focus = selectedFocus || recordAnchor(record);
+        if (focus) ensureVisible(focus);
+        return;
+    }
+    const hidden = topLeft.x < free.left || bottomRight.x > free.right || topLeft.y < free.top || bottomRight.y > free.bottom;
+    if (!hidden) return;
+    /* Escondida (mesmo em parte): leva o centro da feição ao centro da área livre, sem colar na borda da folha. */
+    const center = L.point((free.left + free.right) / 2, (free.top + free.bottom) / 2);
+    map.panBy(topLeft.add(bottomRight).divideBy(2).subtract(center), { animate: true });
+}
+
+/*
+   framing "reveal" (toque no mapa): o mapa não muda de zoom, só desliza se o talhão
+   ficar escondido. "fit" (busca, lista): enquadra a feição na área livre do mapa.
+*/
+function openFeature(record, { framing = "fit", focus = null } = {}) {
     if (!record.layer.visible) {
         setLayerVisible(record.layer, true);
         renderLayerList();
     }
-    openSheet("feature");
+    /* Abre recolhida: título, medidas e ações à vista, sem cobrir o talhão. */
+    openSheet("feature", { collapsed: true });
     selectedRecord = record;
+    selectedFocus = focus;
     applyRecordStyle(record, true);
     record.leafletLayer.bringToFront?.();
     restack();
@@ -1100,14 +1240,22 @@ function openFeature(record, { fit = true } = {}) {
         row.append(name, value);
         ui.featureProperties.append(row);
     }
+    syncSheetState(sheets.feature);
 
-    if (!fit) return;
+    if (framing === "reveal") {
+        /* Seguir o GPS puxaria o mapa de volta e esconderia o talhão tocado. */
+        if (gps.follow) setFollow(false);
+        revealRecord(record);
+        return;
+    }
     setFollow(false);
     const bounds = record.leafletLayer.getBounds?.();
     if (bounds?.isValid()) {
-        map.fitBounds(bounds, { paddingTopLeft: [24, 90], paddingBottomRight: [24, Math.round(window.innerHeight * 0.45)], maxZoom: 17 });
+        map.fitBounds(bounds, { ...visiblePadding(), maxZoom: 17 });
     } else if (record.leafletLayer.getLatLng) {
-        map.setView(record.leafletLayer.getLatLng(), Math.max(map.getZoom(), 17));
+        const latlng = record.leafletLayer.getLatLng();
+        map.setView(latlng, Math.max(map.getZoom(), 17), { animate: false });
+        ensureVisible(latlng);
     }
 }
 
@@ -1429,12 +1577,10 @@ function startNavigation(target) {
     nav.line = L.polyline([], {
         renderer: toolsRenderer, pane: "toolsPane", className: "nav-line", interactive: false
     }).addTo(navigationLayer);
+    /* Só bússola, distância e ações: o mapa aparece acima. */
     openSheet("navigate");
-    /* Recolhida: bússola e distância ficam visíveis, e o mapa aparece acima. */
-    sheets.navigate.classList.add("is-collapsed");
-    positionCrosshair();
     if (gps.fix) {
-        map.fitBounds(L.latLngBounds([gps.fix, target]), { paddingTopLeft: [40, 110], paddingBottomRight: [40, Math.round(window.innerHeight * 0.38)], maxZoom: 17 });
+        map.fitBounds(L.latLngBounds([gps.fix, target]), { ...visiblePadding(40), maxZoom: 17 });
     } else {
         map.setView([target.lat, target.lng], Math.max(map.getZoom(), 15));
         showToast("Procurando sua posição para calcular o caminho…");
@@ -1447,6 +1593,7 @@ function stopNavigation() {
     nav.line = null;
     navigationLayer.clearLayers();
     releaseGps("navigate");
+    if (openSheetName === "navigate") closeSheets();
     renderNavigation();
     updateMapModes();
 }
@@ -1722,7 +1869,7 @@ function renderPointsList() {
     }
 
     ui.trackList.replaceChildren();
-    if (!field.tracks.length) ui.trackList.append(emptyMessage("Nenhuma trilha salva. Grave uma em Navegar → Trilha GPS."));
+    if (!field.tracks.length) ui.trackList.append(emptyMessage("Nenhuma trilha salva. Toque em Gravar trilha, acima."));
     for (const saved of [...field.tracks].sort((a, b) => b.createdAt - a.createdAt)) {
         ui.trackList.append(listItem({
             title: saved.name,
@@ -1817,6 +1964,7 @@ function finishTrack() {
     }
     renderTracksOnMap();
     renderTrackPanel();
+    if (openSheetName === "points") renderPointsList();
 }
 
 function addTrackFix(fix) {
@@ -1845,10 +1993,14 @@ function renderTrackPanel() {
         const last = current.points[current.points.length - 1]?.[3];
         ui.trackDetails.textContent = `${current.points.length} pontos${first && last ? ` · ${formatDuration(last - first)}` : ""}${track.recording ? "" : " · pausada"}`;
     }
-    ui.trackToggle.querySelector("span").textContent = track.recording ? "Pausar" : current ? "Continuar" : "Gravar";
+    ui.trackToggle.querySelector("span").textContent = track.recording ? "Pausar" : current ? "Continuar" : "Gravar trilha";
     ui.trackToggle.classList.toggle("is-recording", track.recording);
     ui.trackFinish.disabled = !current;
     ui.recordingChip.hidden = !track.recording;
+    /* Ponto vermelho em Pontos: trilha gravando (pulsa) ou pausada esperando ser finalizada. */
+    ui.pointsBadge.hidden = !current;
+    ui.pointsBadge.classList.toggle("is-live", track.recording);
+    navButtons.points.setAttribute("aria-label", current ? `Pontos · trilha ${track.recording ? "gravando" : "pausada"}` : "Pontos");
     ui.recordingChipText.textContent = `Gravando · ${formatDistance(current?.distance || 0)}`;
 }
 
@@ -2054,25 +2206,35 @@ function showSearchResults(query) {
 
 /* ---------- Eventos ---------- */
 
+function showSearch() {
+    openSheet("search");
+    showSearchResults(ui.searchInput.value);
+    ui.searchInput.focus();
+}
+
 navButtons.layers.addEventListener("click", () => toggleSheet("layers"));
 navButtons.search.addEventListener("click", () => {
-    toggleSheet("search");
-    if (openSheetName === "search") {
-        showSearchResults(ui.searchInput.value);
-        ui.searchInput.focus();
-    }
+    if (openSheetName === "search") closeSheets();
+    else showSearch();
 });
 navButtons.measure.addEventListener("click", () => toggleSheet("measure"));
-navButtons.navigate.addEventListener("click", () => toggleSheet("navigate"));
 navButtons.points.addEventListener("click", () => toggleSheet("points"));
 
 document.querySelectorAll(".close-sheet").forEach((button) => button.addEventListener("click", closeSheets));
+document.querySelectorAll(".bottom-sheet").forEach(enableSheetDrag);
 document.querySelectorAll(".sheet-handle").forEach((handle) => {
     handle.addEventListener("click", () => {
-        handle.closest(".bottom-sheet").classList.toggle("is-collapsed");
-        positionCrosshair();
+        /* O clique que encerra um arraste já foi tratado pelo gesto. */
+        if (Date.now() - suppressHandleClick < 400) return;
+        const sheet = handle.closest(".bottom-sheet");
+        if (!sheet.querySelector(".sheet-body")) return;
+        setSheetCollapsed(sheet, !sheet.classList.contains("is-collapsed"));
     });
 });
+ui.featureMore.addEventListener("click", () => {
+    setSheetCollapsed(sheets.feature, !sheets.feature.classList.contains("is-collapsed"));
+});
+ui.recordingChip.addEventListener("click", () => openSheet("points"));
 window.addEventListener("resize", positionCrosshair);
 
 ui.locate.addEventListener("click", onLocateClick);
@@ -2136,17 +2298,6 @@ $("#copy-measure").addEventListener("click", () => {
 });
 $("#save-measure").addEventListener("click", saveMeasureAsTrack);
 
-$("#goto-form").addEventListener("submit", (event) => {
-    event.preventDefault();
-    const input = $("#goto-input");
-    const coordinate = geo.parseCoordinate(input.value);
-    if (!coordinate) {
-        showToast("Coordenada não reconhecida. Ex.: -20.0868, -46.0424 ou 23K 391015 7778573.", 5000);
-        return;
-    }
-    input.blur();
-    startNavigation({ ...coordinate, name: decimalText(coordinate) });
-});
 $("#navigate-stop").addEventListener("click", stopNavigation);
 $("#navigate-external").addEventListener("click", openExternalRoute);
 $("#navigate-save").addEventListener("click", () => {
@@ -2259,13 +2410,14 @@ if (catalog.server) {
     }
     ui.campoStatus.textContent = `Coletas reais do servidor de campo (${host}). Camadas desligadas carregam ao ativar.`;
 }
-/* Atalhos do app instalado (manifest): #navegar e #pontos. */
-const shortcut = { "#navegar": "navigate", "#pontos": "points" }[location.hash];
+/* Atalhos do app instalado (manifest): #buscar e #pontos. #navegar vem de instalações antigas e abre a busca, onde se digita a coordenada. */
+const shortcut = { "#buscar": "search", "#navegar": "search", "#pontos": "points" }[location.hash];
 if (shortcut) {
     history.replaceState(null, "", location.pathname + location.search);
-    openSheet(shortcut);
+    if (shortcut === "search") showSearch();
+    else openSheet(shortcut);
 }
-if (track.current) showToast("Há uma trilha em andamento (pausada). Continue em Navegar → Trilha GPS.", 6000);
+if (track.current) showToast("Há uma trilha em andamento (pausada). Continue em Pontos.", 6000);
 
 const initialLayers = [...layerStates.values()].filter((layer) => layer.visible);
 let loadedCount = 0;
