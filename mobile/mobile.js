@@ -10,7 +10,7 @@
 
 import { inferSchema } from "../js/data/schema.js";
 import { buildTheme, isThemeable, themeKind } from "../js/data/theme.js";
-import { labelAnchor } from "../js/map/label-anchor.js";
+import { labelParts } from "../js/map/label-anchor.js";
 import { camadasDoCampo, servidorCampo } from "../js/data/campo-api.js";
 import { especificacaoIcone } from "../js/map/marker-icons.js";
 import { ADAPTADORES, requisitarCamada } from "../js/data/supabase.js";
@@ -143,6 +143,12 @@ const ui = {
     loading: $("#loading-state"),
     toast: $("#toast"),
     install: $("#install-app"),
+    appVersion: $("#app-version"),
+    checkUpdate: $("#check-update"),
+    updateBanner: $("#update-banner"),
+    updateNote: $("#update-note"),
+    applyUpdate: $("#apply-update"),
+    dismissUpdate: $("#dismiss-update"),
     crosshair: $("#crosshair"),
     hud: $("#gps-hud"),
     hudAccuracy: $("#hud-accuracy"),
@@ -598,12 +604,15 @@ const normalize = (value) => String(value)
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 
+/* Um ponto (com a área da parte) por parte da feição, o da maior parte primeiro. */
+function recordAnchors(record) {
+    record.anchors ??= labelParts(record.feature.geometry)
+        .map(({ point, area }) => ({ latLng: L.latLng(point[0], point[1]), area }));
+    return record.anchors;
+}
+
 function recordAnchor(record) {
-    if (record.anchor === undefined) {
-        const anchor = labelAnchor(record.feature.geometry);
-        record.anchor = anchor ? L.latLng(anchor[0], anchor[1]) : null;
-    }
-    return record.anchor;
+    return recordAnchors(record)[0]?.latLng ?? null;
 }
 
 function recordMetrics(record) {
@@ -711,11 +720,17 @@ function drawLabels(layer) {
     const bounds = map.getBounds();
     const size = map.getSize();
     const placed = [];
+    /* Um rótulo por parte da feição; partes maiores primeiro, para uma lasca não tirar o lugar de um talhão grande. */
+    const candidates = [];
     for (const record of layer.records) {
-        if (placed.length >= LABEL_LIMIT) break;
         if (record.bbox && !bounds.intersects([[record.bbox[1], record.bbox[0]], [record.bbox[3], record.bbox[2]]])) continue;
-        const anchor = recordAnchor(record);
-        if (!anchor || !bounds.contains(anchor)) continue;
+        for (const part of recordAnchors(record)) {
+            if (bounds.contains(part.latLng)) candidates.push({ record, anchor: part.latLng, area: part.area });
+        }
+    }
+    candidates.sort((a, b) => b.area - a.area);
+    for (const { record, anchor } of candidates) {
+        if (placed.length >= LABEL_LIMIT) break;
         const text = layer.labels.fields
             .map((field) => record.feature.properties?.[field])
             .filter((value) => value !== null && value !== undefined && String(value).trim() !== "")
@@ -2436,9 +2451,102 @@ Promise.all(initialLayers.map((layer) => loadLayer(layer).then(() => {
     }
 });
 
+/* ---------- Atualização do app ---------- */
+
+/*
+   Quando VERSION muda em sw.js, o service worker novo baixa tudo, assume o
+   controle e o navegador dispara "controllerchange". A página aberta continua
+   na versão antiga até recarregar, o que só acontece quando o usuário toca em
+   "Atualizar" (recarregar pausa a trilha e descarta a medição aberta).
+*/
+const UPDATE_CHECK_INTERVAL_MS = 10 * 60 * 1000;
+const update = { registration: null, ready: false, lastCheck: Date.now() };
+
+function showAppVersion(worker) {
+    if (!worker) return;
+    const channel = new MessageChannel();
+    channel.port1.onmessage = (event) => {
+        ui.appVersion.textContent = event.data;
+        channel.port1.close();
+    };
+    worker.postMessage("version", [channel.port2]);
+}
+
+function showUpdateBanner() {
+    update.ready = true;
+    ui.checkUpdate.textContent = "Atualizar";
+    ui.updateNote.textContent = track.recording
+        ? "A gravação da trilha será pausada; toque em Continuar depois."
+        : measure.points.length
+            ? "A medição aberta será descartada."
+            : "Seus pontos e trilhas são mantidos.";
+    ui.updateBanner.hidden = false;
+}
+
+function applyUpdate() {
+    if (track.recording) pauseTrack();
+    location.reload();
+}
+
+async function checkForUpdate() {
+    if (update.ready) {
+        applyUpdate();
+        return;
+    }
+    if (!navigator.onLine) {
+        showToast("Sem conexão. Conecte-se à internet para verificar.");
+        return;
+    }
+    if (!update.registration) {
+        showToast("A atualização não está disponível neste navegador.");
+        return;
+    }
+    ui.checkUpdate.disabled = true;
+    try {
+        update.lastCheck = Date.now();
+        await update.registration.update();
+        const worker = update.registration.installing;
+        if (worker) {
+            showToast("Baixando a nova versão…");
+            worker.addEventListener("statechange", () => {
+                if (worker.state === "redundant" && !update.ready) {
+                    showToast("Não foi possível baixar a nova versão. Tente com um sinal melhor.");
+                }
+            });
+        } else if (!update.ready) {
+            showToast("O app já está na versão mais recente.");
+        }
+    } catch {
+        showToast("Não foi possível verificar agora. Tente com um sinal melhor.");
+    } finally {
+        ui.checkUpdate.disabled = false;
+    }
+}
+
+ui.applyUpdate.addEventListener("click", applyUpdate);
+ui.dismissUpdate.addEventListener("click", () => { ui.updateBanner.hidden = true; });
+ui.checkUpdate.addEventListener("click", checkForUpdate);
+
 if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js").catch((error) => {
+    /* Sem controlador é a primeira instalação: o primeiro "controllerchange" não é atualização. */
+    let controlled = Boolean(navigator.serviceWorker.controller);
+    showAppVersion(navigator.serviceWorker.controller);
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (controlled) showUpdateBanner();
+        else showAppVersion(navigator.serviceWorker.controller);
+        controlled = true;
+    });
+    navigator.serviceWorker.register("./sw.js").then((registration) => {
+        update.registration = registration;
+    }).catch((error) => {
         console.error("Não foi possível preparar o uso offline:", error);
         showToast("Não foi possível preparar o uso offline neste navegador.");
+    });
+    /* O app instalado pode ficar dias aberto em segundo plano: confere ao voltar para ele. */
+    document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState !== "visible" || !update.registration || !navigator.onLine) return;
+        if (Date.now() - update.lastCheck < UPDATE_CHECK_INTERVAL_MS) return;
+        update.lastCheck = Date.now();
+        update.registration.update().catch(() => {});
     });
 }

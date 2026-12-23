@@ -115,6 +115,11 @@
                 Manter a tela ligada com GPS, navegação ou gravação ativos
             </label>
             <p class="style-help">O navegador só lê o GPS com o app aberto e a tela ligada. Com a tela bloqueada, a trilha pausa.</p>
+            <h2 class="sheet-subtitle">Versão do app</h2>
+            <div class="version-row">
+                <span id="app-version" class="version-value">—</span>
+                <button id="check-update" class="secondary-button" type="button">Verificar atualização</button>
+            </div>
         </div>
     </section>
 
@@ -343,6 +348,17 @@
             <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#m-ponto"></use></svg><span id="points-badge" class="nav-badge" hidden></span></span><span class="nav-label">Pontos</span>
         </button>
     </nav>
+
+    <div id="update-banner" class="update-banner" role="status" hidden>
+        <span class="update-text">
+            <strong>Nova versão disponível</strong>
+            <small id="update-note">Seus pontos e trilhas são mantidos.</small>
+        </span>
+        <button id="apply-update" class="primary-button" type="button">Atualizar</button>
+        <button id="dismiss-update" class="icon-button" type="button" aria-label="Atualizar depois">
+            <svg class="icon" aria-hidden="true"><use href="../assets/icons/ui/sprite.svg#ic-fechar"></use></svg>
+        </button>
+    </div>
 
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 

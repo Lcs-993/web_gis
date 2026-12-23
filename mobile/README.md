@@ -113,7 +113,8 @@ ocorrer conectada para preencher o cache offline.
 | `sw.js` | Cache offline (escopo `/mobile/`) |
 
 O service worker abre o app e os GeoJSON a partir do cache e busca as versões
-novas em segundo plano; a atualização aparece na abertura seguinte. **Ao
-publicar mudanças no mobile, aumente `VERSION` em `sw.js`** para que todos os
-arquivos sejam baixados de novo juntos. Ao adicionar um arquivo JS importado
+novas em segundo plano. **Ao publicar mudanças no mobile, aumente `VERSION` em
+`sw.js`**: todos os arquivos são baixados de novo juntos e o app mostra o aviso
+"Nova versão disponível", com o botão Atualizar. A versão em uso aparece no fim
+do painel Camadas, junto do botão "Verificar atualização". Ao adicionar um arquivo JS importado
 pelo mobile, inclua-o em `SHELL`.

@@ -2,8 +2,9 @@
    SERVICE WORKER DO WEBGIS CAMPO (escopo /mobile/)
 
    - App e GeoJSON locais: cache primeiro, com revalidação em
-     segundo plano. Abre na hora com sinal fraco ou sem sinal; a
-     versão nova chega na abertura seguinte. A revalidação usa a
+     segundo plano. Abre na hora com sinal fraco ou sem sinal.
+     Ao mudar VERSION, a versão nova é baixada inteira e o app
+     mostra o aviso "Atualizar". A revalidação usa a
      cache HTTP do navegador (ETag), então um GeoJSON sem mudança
      não é baixado de novo.
    - Usina, fazendas e talhões: vêm do Supabase (POST, fora deste
@@ -15,7 +16,8 @@
    - Mapa-base (Esri) não é guardado.
    ============================================================ */
 
-const VERSION = "v7";
+/* Aparece no painel Camadas do app. Aumente a cada publicação: é o que dispara o aviso de atualização. */
+const VERSION = "v8";
 const CACHE = `webgis-mobile-${VERSION}`;
 const REMOTE_CACHE = `webgis-mobile-campo-${VERSION}`;
 const REMOTE_TIMEOUT_MS = 8000;
@@ -62,8 +64,8 @@ const PRECACHED = new Set([...SHELL, ...DATA].map(scopeUrl));
 self.addEventListener("install", (event) => {
     event.waitUntil((async () => {
         const cache = await caches.open(CACHE);
-        await cache.addAll(SHELL);
-        await cache.addAll(DATA);
+        /* "no-cache" confere cada arquivo com o servidor: sem isso, a versão nova poderia guardar cópias antigas do cache HTTP. */
+        await cache.addAll([...SHELL, ...DATA].map((path) => new Request(scopeUrl(path), { cache: "no-cache" })));
         await self.skipWaiting();
     })());
 });
@@ -77,6 +79,11 @@ self.addEventListener("activate", (event) => {
             .map((key) => caches.delete(key)));
         await self.clients.claim();
     })());
+});
+
+/* O app pergunta a versão para mostrá-la no painel Camadas. */
+self.addEventListener("message", (event) => {
+    if (event.data === "version") event.ports[0]?.postMessage(VERSION);
 });
 
 async function cacheFirst(event, request) {

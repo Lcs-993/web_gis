@@ -15,7 +15,7 @@
    o canvas não as percorre em pan/zoom.
    ============================================================ */
 
-import { labelAnchor } from "./label-anchor.js";
+import { labelParts } from "./label-anchor.js";
 import { baseFillOpacity, resolveSymbol } from "../data/symbol.js";
 import { getAttribute, isEmpty, normalizeText } from "../data/values.js";
 
@@ -449,7 +449,10 @@ export function createMapView(L, element, { options, basemaps }) {
        de sobreposição: um rótulo que colidiria com outro já
        posicionado é omitido (aparece ao aproximar o zoom). Ordem
        de prioridade: selecionada, achadas na busca, demais.
-       Refeito a cada fim de movimento do mapa.
+       Feições com várias partes (MultiPolygon) ganham um rótulo por
+       parte. Fora a selecionada e as achadas, as partes maiores vêm
+       antes: uma lasca pequena não tira o lugar do rótulo de um
+       talhão grande vizinho. Refeito a cada fim de movimento do mapa.
     */
     const LABEL_LIMIT = 400;
     const LABEL_CHAR_WIDTH = 6.6;
@@ -480,11 +483,11 @@ export function createMapView(L, element, { options, basemaps }) {
         };
     };
 
-    const anchorFor = (entry, uid) => {
+    /* Um ponto (com a área da parte) por parte da feição, o da maior parte primeiro. */
+    const anchorsFor = (entry, uid) => {
         if (entry.anchors[uid] === undefined) {
-            const point = labelAnchor(entry.features[uid].geometry);
-
-            entry.anchors[uid] = point ? L.latLng(point[0], point[1]) : null;
+            entry.anchors[uid] = labelParts(entry.features[uid].geometry)
+                .map(({ point, area }) => ({ latLng: L.latLng(point[0], point[1]), area }));
         }
 
         return entry.anchors[uid];
@@ -532,14 +535,25 @@ export function createMapView(L, element, { options, basemaps }) {
         const scale = (layer.labels.size || LABEL_BASE_SIZE) / LABEL_BASE_SIZE;
 
         const order = labelOrder(entry, layer);
+        const priority = [];
+        const rest = [];
 
-        for (let i = 0; i < order.length && placed.length < LABEL_LIMIT; i++) {
-            const uid = order[i];
-            const anchor = anchorFor(entry, uid);
+        order.forEach((uid) => {
+            const first = entry.selectedSet.has(uid) || (layer.view.matchSet && layer.view.matchSet.has(uid));
 
-            if (!anchor || !bounds.contains(anchor)) {
-                continue;
-            }
+            anchorsFor(entry, uid).forEach((part) => {
+                if (bounds.contains(part.latLng)) {
+                    (first ? priority : rest).push({ uid, anchor: part.latLng, area: part.area });
+                }
+            });
+        });
+
+        rest.sort((a, b) => b.area - a.area);
+
+        const candidates = priority.concat(rest);
+
+        for (let i = 0; i < candidates.length && placed.length < LABEL_LIMIT; i++) {
+            const { uid, anchor } = candidates[i];
 
             const text = textOf(uid);
 

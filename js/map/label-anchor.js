@@ -4,6 +4,9 @@
    Calcula, a partir da geometria GeoJSON, um ponto [lat, lng]
    para posicionar o rótulo de uma feição. Não depende do Leaflet.
 
+   labelParts devolve um ponto por parte de um MultiPolygon, para
+   que cada gleba de uma fazenda ou talhão tenha o seu rótulo.
+
    Polígonos: o centroide pode cair fora de formas côncavas
    (comuns em talhões). Por isso traça-se uma linha horizontal na
    latitude do centroide, cruza-se com as bordas e usa-se o meio
@@ -38,18 +41,24 @@ const ringStats = (ring) => {
     return { area: Math.abs(area), x: cx / (6 * area), y: cy / (6 * area) };
 };
 
-/* Meio do trecho interno mais largo na latitude y. */
-const interiorPoint = (ring, x, y) => {
+/*
+   Meio do trecho interno mais largo na latitude y. Considera todos os
+   anéis do polígono (externo e buracos): pela regra par-ímpar, os
+   trechos entre cruzamentos alternados ficam dentro da área útil.
+*/
+const interiorPoint = (rings, x, y) => {
     const crossings = [];
 
-    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-        const [x0, y0] = ring[j];
-        const [x1, y1] = ring[i];
+    rings.forEach((ring) => {
+        for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+            const [x0, y0] = ring[j];
+            const [x1, y1] = ring[i];
 
-        if ((y0 > y) !== (y1 > y)) {
-            crossings.push(x0 + ((y - y0) / (y1 - y0)) * (x1 - x0));
+            if ((y0 > y) !== (y1 > y)) {
+                crossings.push(x0 + ((y - y0) / (y1 - y0)) * (x1 - x0));
+            }
         }
-    }
+    });
 
     crossings.sort((a, b) => a - b);
 
@@ -66,26 +75,38 @@ const interiorPoint = (ring, x, y) => {
     return best ? [y, best.x] : [y, x];
 };
 
-/* Maior polígono (anel externo) de um Polygon/MultiPolygon. */
-const largestRing = (polygons) => {
-    let best = null;
+/* Ponto de rótulo e área de cada parte de um Polygon/MultiPolygon, da maior para a menor. */
+const polygonParts = (polygons) => polygons
+    .filter((polygon) => polygon[0] && polygon[0].length >= 3)
+    .map((polygon) => ({ polygon, stats: ringStats(polygon[0]) }))
+    .sort((a, b) => b.stats.area - a.stats.area)
+    .map(({ polygon, stats }) => ({ point: interiorPoint(polygon, stats.x, stats.y), area: stats.area }));
 
-    polygons.forEach((polygon) => {
-        const ring = polygon[0];
+const polygonAnchors = (polygons) => polygonParts(polygons).map((part) => part.point);
 
-        if (!ring || ring.length < 3) {
-            return;
-        }
+/*
+   Todos os pontos de rótulo da feição, com a área da parte (em graus²,
+   só para comparar tamanhos): um por parte de um MultiPolygon (fazenda
+   dividida em glebas), o primeiro sendo o da maior parte. Demais
+   geometrias: um só ponto, com área 0.
+*/
+export function labelParts(geometry) {
+    if (!geometry) {
+        return [];
+    }
 
-        const stats = ringStats(ring);
+    if ((geometry.type === "MultiPolygon" || geometry.type === "Polygon") && geometry.coordinates) {
+        return polygonParts(geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates);
+    }
 
-        if (!best || stats.area > best.stats.area) {
-            best = { ring, stats };
-        }
-    });
+    if (geometry.type === "GeometryCollection") {
+        return (geometry.geometries || []).flatMap(labelParts);
+    }
 
-    return best;
-};
+    const single = labelAnchor(geometry);
+
+    return single ? [{ point: single, area: 0 }] : [];
+}
 
 export function labelAnchor(geometry) {
     if (!geometry) {
@@ -120,9 +141,9 @@ export function labelAnchor(geometry) {
 
         case "Polygon":
         case "MultiPolygon": {
-            const best = largestRing(type === "Polygon" ? [coordinates] : coordinates);
+            const anchors = polygonAnchors(type === "Polygon" ? [coordinates] : coordinates);
 
-            return best ? interiorPoint(best.ring, best.stats.x, best.stats.y) : null;
+            return anchors[0] || null;
         }
 
         case "GeometryCollection": {
