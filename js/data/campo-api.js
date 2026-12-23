@@ -12,8 +12,7 @@
       guardado neste navegador e some da barra de endereço;
    2. o que foi salvo em Configurações → App de campo;
    3. CAMPO_API.url em config.js (endereço oficial, quando houver).
-   Sem endereço, as camadas do campo não são carregadas e a
-   demonstração de coletas continua no lugar.
+   Sem endereço, as camadas do campo não são carregadas.
    ============================================================ */
 
 import { CAMPO_API, CAMPO_LAYERS } from "../config.js";

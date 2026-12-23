@@ -1,11 +1,11 @@
 /* ============================================================
    SERVICE WORKER DO WEBGIS CAMPO (escopo /mobile/)
 
-   - App e GeoJSON locais: cache primeiro, com revalidação em
+   - App: cache primeiro, com revalidação em
      segundo plano. Abre na hora com sinal fraco ou sem sinal.
      Ao mudar VERSION, a versão nova é baixada inteira e o app
      mostra o aviso "Atualizar". A revalidação usa a
-     cache HTTP do navegador (ETag), então um GeoJSON sem mudança
+     cache HTTP do navegador (ETag), então um arquivo sem mudança
      não é baixado de novo.
    - Usina, fazendas e talhões: vêm do Supabase (POST, fora deste
      service worker); mobile.js guarda a última cópia no cache
@@ -16,8 +16,8 @@
    - Mapa-base (Esri) não é guardado.
    ============================================================ */
 
-/* Aparece no painel Camadas do app. Aumente a cada publicação: é o que dispara o aviso de atualização. */
-const VERSION = "v8";
+/* Aparece no menu lateral do app. Aumente a cada publicação: é o que dispara o aviso de atualização. */
+const VERSION = "v9";
 const CACHE = `webgis-mobile-${VERSION}`;
 const REMOTE_CACHE = `webgis-mobile-campo-${VERSION}`;
 const REMOTE_TIMEOUT_MS = 8000;
@@ -53,19 +53,15 @@ const SHELL = [
     "../assets/icons/icon-maskable-192.png",
     "../assets/icons/icon-maskable-512.png"
 ];
-/* Usina, fazendas e talhões vêm do Supabase (mobile.js guarda a última cópia em "webgis-mobile-supabase"). */
-const DATA = [
-    "../geojson/coletas_demo.geojson"
-];
 
 const scopeUrl = (path) => new URL(path, self.registration.scope).href;
-const PRECACHED = new Set([...SHELL, ...DATA].map(scopeUrl));
+const PRECACHED = new Set(SHELL.map(scopeUrl));
 
 self.addEventListener("install", (event) => {
     event.waitUntil((async () => {
         const cache = await caches.open(CACHE);
         /* "no-cache" confere cada arquivo com o servidor: sem isso, a versão nova poderia guardar cópias antigas do cache HTTP. */
-        await cache.addAll([...SHELL, ...DATA].map((path) => new Request(scopeUrl(path), { cache: "no-cache" })));
+        await cache.addAll(SHELL.map((path) => new Request(scopeUrl(path), { cache: "no-cache" })));
         await self.skipWaiting();
     })());
 });
@@ -81,7 +77,7 @@ self.addEventListener("activate", (event) => {
     })());
 });
 
-/* O app pergunta a versão para mostrá-la no painel Camadas. */
+/* O app pergunta a versão para mostrá-la no menu lateral. */
 self.addEventListener("message", (event) => {
     if (event.data === "version") event.ports[0]?.postMessage(VERSION);
 });
@@ -104,12 +100,6 @@ async function cacheFirst(event, request) {
         if (request.mode === "navigate") {
             const shell = await cache.match(scopeUrl("./index.html"));
             if (shell) return shell;
-        }
-        if (request.url.endsWith(".geojson")) {
-            return new Response("Dados offline ainda não foram armazenados. Abra o app conectado antes de usá-lo offline.", {
-                status: 503,
-                headers: { "Content-Type": "text/plain; charset=utf-8" }
-            });
         }
         throw error;
     }

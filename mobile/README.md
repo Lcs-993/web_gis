@@ -7,8 +7,8 @@ desktop na raiz não é alterada.
 
 ## Ferramentas
 
-Barra inferior: **Camadas · Buscar · Medir · Pontos**. A navegação não tem
-aba própria: começa no botão *Navegar* de um talhão, de um ponto salvo ou de
+No topo, a **barra de pesquisa** e o **menu** (☰). Barra inferior: **Camadas ·
+Medir**. A navegação não tem aba própria: começa no botão *Navegar* de um talhão, de um ponto salvo ou de
 uma coordenada buscada, e a faixa azul no topo volta a ela.
 
 **Detalhes do talhão**: ao tocar num talhão, a folha abre recolhida (nome,
@@ -23,30 +23,34 @@ o talhão é enquadrado na parte do mapa que a folha não cobre. Em tela larga
   no topo mostra precisão (verde ≤ 10 m, amarelo ≤ 30 m), velocidade, rumo,
   altitude e **em qual talhão/fazenda você está**. Toque nele para ver as
   coordenadas da sua posição.
-- **Buscar**: por qualquer atributo (talhão, fazenda, variedade, coleta…). Com
+- **Pesquisa** (barra do topo): por qualquer atributo (talhão, fazenda, variedade, coleta…). Com
   GPS ligado, os resultados vêm do mais próximo para o mais distante, e a busca
   vazia lista o que está perto de você. Também aceita coordenadas: o resultado
   abre o ponto, com *Navegar*.
-- **Medir**: distância ou área (ha, m² e perímetro), com comprimento de cada
-  trecho no mapa. Os pontos entram por toque no mapa, pela **mira** central,
-  pela **posição GPS** ou em modo **Caminhar** (um ponto a cada 5 m andando —
-  útil para medir o contorno de um talhão a pé). Dá para copiar o resultado ou
-  salvá-lo como trilha.
+- **Medir**, com quatro abas:
+  - **Distância** e **Área** (ha, m² e perímetro), com o comprimento de cada
+    trecho no mapa. Os pontos entram por toque no mapa, pela **mira** central,
+    pela **posição GPS** ou em modo **Caminhar** (um ponto a cada 5 m andando —
+    útil para medir o contorno de um talhão a pé). Dá para copiar o resultado
+    ou salvá-lo como trilha.
+  - **Ponto**: toque no mapa, marque sua posição ou o centro da mira, dê nome e
+    observação, e navegue até ele depois. Lista os pontos salvos.
+  - **Trilha**: grava o caminho percorrido e lista as trilhas salvas. Com uma
+    trilha em andamento, o ícone de Medir ganha um ponto vermelho e o selo
+    "Gravando" no topo abre esta aba.
 - **Navegar**: até uma feição (botão *Navegar até* nos detalhes), um ponto
   salvo ou uma coordenada buscada. Mostra distância, azimute, tempo estimado e
   uma seta que aponta para o destino em relação à sua frente (bússola do
   aparelho ou direção do movimento). Vibra ao chegar. *Rota por estradas* abre
   o Google Maps.
-- **Pontos**: marque sua posição ou o centro da mira, dê nome e observação, e
-  navegue até eles depois. **Gravar trilha** grava o caminho percorrido; com
-  uma trilha em andamento, o ícone de Pontos ganha um ponto vermelho e o selo
-  "Gravando" no topo abre esta aba. **Toque e segure no mapa** para ver as coordenadas
-  de qualquer lugar (decimal, GMS e UTM, local e distância até você).
-  Exporte pontos e trilhas em **GPX** (GPS, QGIS, Google Earth) ou
-  **GeoJSON** (WebGIS desktop, QGIS).
+- **Toque e segure no mapa** para ver as coordenadas de qualquer lugar (decimal,
+  GMS e UTM, local e distância até você).
+- **Menu lateral** (☰): ir para uma coordenada, coordenadas da sua posição,
+  exportar pontos e trilhas em **GPX** (GPS, QGIS, Google Earth) ou **GeoJSON**
+  (WebGIS desktop, QGIS), tema claro (mais legível sob sol forte), *Manter a
+  tela ligada*, versão do app e instalação.
 - **Camadas**: liga e desliga camadas, estilo de cada uma (símbolo único,
-  categorias ou graduado), mapa-base (Satélite, Ruas, Nenhum), tema claro
-  (mais legível sob sol forte) e *Manter a tela ligada*.
+  categorias ou graduado) e mapa-base (Satélite, Ruas, Nenhum).
 
 Coordenadas aceitas na busca:
 
@@ -63,7 +67,7 @@ UTM e GMS são calculados no WGS84; a diferença para o SIRGAS 2000 é menor que
 
 Se houver servidor configurado (mesma regra do desktop: `?campo=<url>` na URL,
 Configurações do desktop neste navegador ou `CAMPO_API.url` em
-`js/config.js`), as coletas reais substituem a demonstração. As demais camadas
+`js/config.js`), as coletas reais entram na lista de camadas. As demais camadas
 do servidor aparecem em Camadas e só são baixadas ao serem ativadas. A última
 cópia de cada uma fica guardada para uso offline.
 
@@ -80,7 +84,7 @@ ela volta pausada na próxima abertura.
 ## Limitações do navegador
 
 - O GPS só é lido com o app aberto e a tela ligada. A opção *Manter a tela
-  ligada* (Camadas) impede o bloqueio automático enquanto o GPS estiver ativo.
+  ligada* (menu lateral) impede o bloqueio automático enquanto o GPS estiver ativo.
 - A bússola depende do sensor do aparelho. No iPhone, o navegador pede
   permissão no primeiro uso. Sem bússola, a seta usa a direção do movimento
   (ande alguns metros) ou o norte do mapa.
@@ -112,9 +116,9 @@ ocorrer conectada para preencher o cache offline.
 | `symbology.js` | Folha de estilo das camadas |
 | `sw.js` | Cache offline (escopo `/mobile/`) |
 
-O service worker abre o app e os GeoJSON a partir do cache e busca as versões
+O service worker abre o app a partir do cache e busca as versões
 novas em segundo plano. **Ao publicar mudanças no mobile, aumente `VERSION` em
 `sw.js`**: todos os arquivos são baixados de novo juntos e o app mostra o aviso
-"Nova versão disponível", com o botão Atualizar. A versão em uso aparece no fim
-do painel Camadas, junto do botão "Verificar atualização". Ao adicionar um arquivo JS importado
+"Nova versão disponível", com o botão Atualizar. A versão em uso aparece no
+menu lateral, junto do botão "Verificar atualização". Ao adicionar um arquivo JS importado
 pelo mobile, inclua-o em `SHELL`.
